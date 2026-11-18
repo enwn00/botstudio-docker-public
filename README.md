@@ -1,0 +1,66 @@
+# botstudio-docker
+
+봇 스튜디오의 네 프로젝트를 로컬에서 함께 띄우는 실행 구성입니다. 코드는 없고, Docker Compose 파일과 nginx 설정, 설계 문서만 있습니다.
+
+## 폴더 놓는 법
+
+네 저장소를 한 폴더 아래 나란히 받습니다.
+
+```
+botstudio/
+├── botstudio-api/      서버 (Laravel)
+├── botstudio-admin/    관리자 페이지 (Next.js)
+├── botstudio-chat/     챗봇 페이지 (Next.js)
+└── botstudio-docker/   ← 여기
+```
+
+## 실행
+
+```bash
+cd botstudio-docker
+docker compose up -d --build
+```
+
+처음에는 이미지 빌드, `composer install`, `npm ci`, 마이그레이션 · 시드가 자동으로 돌아 1~2분 걸립니다.
+
+| 주소 | 내용 |
+|---|---|
+| http://localhost:3200 | 관리자 페이지 |
+| http://localhost:3300 | 챗봇 페이지 — 봇 고르기 (`/b1` 처럼 봇 주소로 바로 들어가도 됩니다) |
+| http://localhost:8200/api/v1/health | 서버 상태 |
+| 127.0.0.1:3330 | MySQL (`botstudio` / `botstudio_local`, DB `botstudio`) |
+
+모든 포트는 `127.0.0.1` 에만 열립니다. 포트를 바꾸려면 `.env.example` 을 `.env` 로 복사해 고칩니다.
+
+```bash
+docker compose ps                  # 상태
+docker compose logs -f chat        # 챗봇 페이지 로그
+docker compose down                # 멈춤 (데이터는 남음)
+docker compose down -v             # 멈추고 DB · node_modules 볼륨까지 지움
+```
+
+## 확인 명령
+
+```bash
+docker compose exec api php artisan test --compact     # 서버 테스트
+docker compose exec api vendor/bin/pint --format agent # PHP 코드 모양
+docker compose exec admin npm run typecheck            # 관리자 페이지 타입 검사
+docker compose exec admin npm run lint
+docker compose exec chat npm run typecheck             # 챗봇 페이지 타입 검사
+docker compose exec chat npm run lint
+```
+
+## 서비스
+
+| 서비스 | 이미지 | 하는 일 |
+|---|---|---|
+| `mysql` | `mysql:26.10.0` | 저장소 |
+| `api` | `../botstudio-api/docker` (php 8.5 fpm) | Laravel. 시작할 때 의존성 설치 → 마이그레이션 → 시드(비어 있을 때만) |
+| `api-web` | `nginx:1.31.8-alpine` | `api` 앞단. 8200 포트 |
+| `admin` | `../botstudio-admin/docker` (node 26) | 관리자 페이지 개발 서버. `/api/*` → `api-web` |
+| `chat` | `../botstudio-chat/docker` (node 26) | 챗봇 페이지 개발 서버. `/api/chat/*` → `api-web` |
+
+## 문서
+
+- [docs/설계_프로젝트_분리.md](docs/설계_프로젝트_분리.md) — 왜 넷으로 나눴는지, API 경계, 다음 순서
+- `docs/작업_현황_v1.md`, `docs/README_v1_한폴더_시절.md` — 한 폴더였을 때의 기록
