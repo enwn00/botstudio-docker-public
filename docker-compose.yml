@@ -1,0 +1,117 @@
+# 봇 스튜디오 — 로컬에서 네 프로젝트를 함께 띄운다. (이 저장소는 실행 구성만 가진다)
+#
+#   admin   : 관리자 페이지 (Next.js)                 ../botstudio-admin   → http://localhost:3200
+#   chat    : 챗봇 페이지 · 고객 화면 (Next.js)       ../botstudio-chat    → http://localhost:3300
+#   api     : 서버 (Laravel, php-fpm)                 ../botstudio-api
+#   api-web : nginx → api                                                  → http://localhost:8200/api/...
+#   mysql   : MySQL                                                        → 127.0.0.1:3330
+#
+# 두 화면은 서로를 부르지 않는다. 둘 다 서버(API)만 부른다.
+#   관리자 페이지 → /api/v1/*        (초안 · 공개 · 설정)
+#   챗봇 페이지   → /api/chat/v1/*   (공개된 것만 읽기)
+name: botstudio
+
+services:
+  mysql:
+    image: mysql:26.10.0
+    container_name: botstudio-mysql
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-botstudio}
+      MYSQL_USER: ${DB_USERNAME:-botstudio}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-botstudio_local}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_local}
+      TZ: Asia/Seoul
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3330}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  api:
+    build: ../botstudio-api/docker
+    image: botstudio-api:php8.5
+    container_name: botstudio-api
+    working_dir: /var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:${API_PORT:-8200}
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:-botstudio}
+      DB_USERNAME: ${DB_USERNAME:-botstudio}
+      DB_PASSWORD: ${DB_PASSWORD:-botstudio_local}
+    volumes:
+      - ../botstudio-api:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/backend-ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 100
+      start_period: 10s
+
+  api-web:
+    image: nginx:1.31.8-alpine
+    container_name: botstudio-api-web
+    ports:
+      - "127.0.0.1:${API_PORT:-8200}:80"
+    volumes:
+      - ../botstudio-api:/var/www/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  admin:
+    build: ../botstudio-admin/docker
+    image: botstudio-admin:node26
+    container_name: botstudio-admin
+    working_dir: /app
+    environment:
+      API_INTERNAL_URL: http://api-web
+      NEXT_PUBLIC_CHAT_URL: http://localhost:${CHAT_PORT:-3300}
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-3200}:3000"
+    volumes:
+      - ../botstudio-admin:/app
+      - admin-node-modules:/app/node_modules
+      - admin-next:/app/.next
+    depends_on:
+      - api-web
+
+  chat:
+    build: ../botstudio-chat/docker
+    image: botstudio-chat:node26
+    container_name: botstudio-chat
+    working_dir: /app
+    environment:
+      API_INTERNAL_URL: http://api-web
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "127.0.0.1:${CHAT_PORT:-3300}:3000"
+    volumes:
+      - ../botstudio-chat:/app
+      - chat-node-modules:/app/node_modules
+      - chat-next:/app/.next
+    depends_on:
+      - api-web
+
+volumes:
+  mysql-data:
+  admin-node-modules:
+  admin-next:
+  chat-node-modules:
+  chat-next:
