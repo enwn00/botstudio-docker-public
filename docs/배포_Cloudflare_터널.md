@@ -114,7 +114,17 @@ docker run --rm --entrypoint php botstudio-api:prod -r "echo bin2hex(random_byte
 
 ### 4-3. 터널 없이 먼저 띄워 보기
 
-공개하기 전에 내 컴퓨터 안에서만 열어 확인합니다.
+공개하기 전에 내 컴퓨터 안에서만 열어 확인합니다. 긴 명령을 줄인 도우미(`scripts/prod.sh`)를 씁니다 — 개발용과 헷갈리지 않게 운영 구성은 이것으로만 다룹니다.
+
+```bash
+scripts/prod.sh up
+```
+
+```bash
+scripts/prod.sh check
+```
+
+`check` 는 환경 값(비었거나 짧은 비밀 값, 같은 값을 두 번 쓴 것, 빈 데모 안내), 여는 포트가 이 컴퓨터에만 열렸는지, 컨테이너 상태, 내부 API 가 챗봇 주소로 닿지 않는지를 한 번에 봅니다. 도우미가 실제로 부르는 명령은 아래와 같습니다.
 
 ```bash
 docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml --env-file .env.prod up -d --build
@@ -127,7 +137,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml --env
 확인이 끝나면 내립니다(데이터는 남습니다).
 
 ```bash
-docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml --env-file .env.prod stop
+scripts/prod.sh stop
 ```
 
 ### 4-4. Cloudflare 에서 할 일(직접) — 보류(사용자 지시로 비공개 유지)
@@ -151,7 +161,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml --env
 docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tunnel up -d --build
 ```
 
-`docker-compose.prod.local.yml` 은 붙이지 않습니다(포트를 열지 않고 터널로만 나갑니다).
+`docker-compose.prod.local.yml` 은 붙이지 않습니다(포트를 열지 않고 터널로만 나갑니다). 도우미로는 `BOTSTUDIO_ALLOW_PUBLIC=yes scripts/prod.sh public-up` 입니다 — 보류 중이라 그 값을 주지 않으면 거절합니다.
 
 ### 4-6. 공개한 뒤 확인 — 보류(사용자 지시로 비공개 유지)
 
@@ -185,11 +195,12 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tunnel 
 
 | 일 | 방법 |
 |---|---|
-| 기록 보기 | `docker compose -f docker-compose.prod.yml logs -f runtime` (서비스 이름을 바꿔서) |
+| 상태 · 기록 | `scripts/prod.sh status` · `scripts/prod.sh logs runtime`(서비스 이름을 바꿔서) |
+| 오늘 쓴 언어 모델 호출 수 | `scripts/prod.sh usage` |
 | 새 버전 올리기 | 고친 코드를 커밋해 둔 뒤 4-5 의 명령을 다시 실행(바뀐 이미지만 다시 만들고 바뀐 컨테이너만 다시 띄웁니다) |
-| 잠깐 내리기 | `docker compose -f docker-compose.prod.yml --profile tunnel stop` |
+| 잠깐 내리기 | `scripts/prod.sh stop`(터널이 떠 있었다면 함께 내립니다) |
 | 재부팅 뒤 | 컨테이너는 `restart: unless-stopped` 라 Docker 가 뜨면 함께 뜹니다. Docker Desktop 은 **로그인해야** 뜨므로, 로그인할 때 자동 시작을 켜 두고 재부팅 뒤에는 로그인합니다 |
-| 백업 | `docker compose -f docker-compose.prod.yml exec mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" botstudio' > backup.sql` |
+| 백업 | `scripts/prod.sh backup` — 두 DB 를 `backups/` 에 덤프합니다(대화 내용이 들어 있으니 저장소에 올리지 않습니다. `.gitignore` 에 있음). 되살릴 때는 덤프를 그 DB 에 넣습니다: `docker compose -f docker-compose.prod.yml exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"' < backups/design-….sql` |
 | 감시 | 바깥 감시 서비스가 `https://bot.<내 도메인>/b1` 을 몇 분마다 열어 보게 합니다 |
 
 `down -v` 처럼 볼륨을 지우는 명령은 DB 를 지웁니다. 쓰지 않습니다.
@@ -209,7 +220,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tunnel 
 | `EMBEDDING_DAILY_LIMIT` | 3000 | 고객의 말을 하루에 임베딩하는 횟수. 넘으면 낱말 검색으로만 찾습니다 |
 | `DEMO_NOTICE` | 예시에 문장 있음 | 챗봇 화면 맨 위에 띄우는 안내. 비우면 띄우지 않습니다 |
 
-상한에 닿아도 시나리오 · 간편 답변 · 상담사 연결은 그대로 됩니다. 오늘 쓴 양은 `docker compose -f docker-compose.prod.yml exec runtime node -e "fetch('http://127.0.0.1:3000/health').then(r=>r.json()).then(j=>console.log(j.knowledge.usage))"` 로 봅니다.
+상한에 닿아도 시나리오 · 간편 답변 · 상담사 연결은 그대로 됩니다. 오늘 쓴 양은 `scripts/prod.sh usage` 로 봅니다.
 
 ## 8. 공개 전에 남은 일
 
@@ -256,6 +267,13 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tunnel 
 | 스케줄러 | 1분마다 `releases:deliver` 가 도는 기록 |
 | 터널을 넣은 구성 | 서비스 9개로 풀리고 컴퓨터에 여는 포트가 0개, `cloudflared` 이미지(2026.11.1)를 받을 수 있음 |
 | 개발용과 함께 띄우기 | 이름 · 포트 · 데이터 · 릴리스 · 스케줄이 서로 겹치지 않고, 메모리가 할당 안에 들어옴(5장) |
+| 죽었다 살아나기 | 실행 서비스 프로세스를 죽이면 컨테이너가 스스로 다시 뜨고 **하던 대화가 이어짐**(대화 상태가 DB 에 있어서). 설계 서비스를 죽이면 약 4초 뒤 다시 응답 |
+| DB 재시작 | 실행 서비스의 DB 를 다시 시작한 뒤 2초 안에 대화가 이어짐. 설계 서비스의 DB 도 같음 |
+| 컨테이너 새로 만들기 | 설계 서비스 컨테이너를 새로 만들어도(업데이트할 때) 앞의 nginx 를 다시 띄울 필요 없음 — 주소를 바꿔 다시 연결해 보니 몇 초 뒤 새 주소로 감 |
+| 전체 내렸다 올리기 | 여덟 개가 모두 돌아오고, 대화 · 릴리스 상태가 그대로 |
+| 기록 크기 | 컨테이너마다 10MB × 5개로 묶인 것을 확인(가장 많아도 컨테이너당 50MB) |
+| 백업 | 덤프를 빈 DB 에 넣어 봇 · 시나리오 · 지식 문서 수가 같은 것을 확인 |
+| 도우미 | `scripts/prod.sh` 의 status · usage · check · backup, 그리고 공개 명령이 보류로 거절되는 것 |
 
 ### 확인하지 못한 것
 
@@ -264,4 +282,4 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tunnel 
 - **다른 PC(윈도우)로 옮기기.** 9장의 내용은 해 보지 않은 것입니다.
 - **터널 뒤에서의 고객 주소.** 8장 2번.
 - **실제 언어 모델 · 임베딩으로 도는 것.** 키 없이 가짜 모드로만 봤습니다.
-- **오래 켜 둔 상태.** 며칠 켜 뒀을 때의 메모리 · 디스크(기록은 컨테이너마다 10MB × 5개로 묶어 두었습니다).
+- **오래 켜 둔 상태.** 며칠 켜 뒀을 때의 메모리 · 디스크. 기록은 묶여 있고 대화 세션은 24시간 뒤 지워지지만, **릴리스는 쌓이기만 합니다** — 두 DB 모두 공개할 때마다 스냅샷 한 벌이 더해지고 옛 것을 지우는 기능이 아직 없습니다. 데모 수준(공개 수십 번)에서는 문제가 되지 않을 크기입니다.
