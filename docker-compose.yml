@@ -1,14 +1,19 @@
-# 봇 스튜디오 — 로컬에서 네 프로젝트를 함께 띄운다. (이 저장소는 실행 구성만 가진다)
+# 봇 스튜디오 — 로컬에서 프로젝트들을 함께 띄운다. (이 저장소는 실행 구성만 가진다)
 #
 #   admin   : 관리자 페이지 (Next.js)                 ../botstudio-admin   → http://localhost:3200
 #   chat    : 챗봇 페이지 · 고객 화면 (Next.js)       ../botstudio-chat    → http://localhost:3300
-#   api     : 서버 (Laravel, php-fpm)                 ../botstudio-api
+#   api     : 설계 서비스 (Laravel, php-fpm)          ../botstudio-api
 #   api-web : nginx → api                                                  → http://localhost:8200/api/...
-#   mysql   : MySQL                                                        → 127.0.0.1:3330
+#   mysql   : MySQL (설계 서비스의 DB)                                     → 127.0.0.1:3330
+#   runtime    : 대화 실행 서비스 (Node.js)           ../botstudio-runtime → http://localhost:8300
+#   runtime-db : MySQL (실행 서비스만 쓰는 DB)                             → 127.0.0.1:3331
 #
-# 두 화면은 서로를 부르지 않는다. 둘 다 서버(API)만 부른다.
-#   관리자 페이지 → /api/v1/*        (초안 · 공개 · 설정)
-#   챗봇 페이지   → /api/chat/v1/*   (공개된 것만 읽기)
+# 두 화면은 서로를 부르지 않는다. 각자 자기 서비스만 부른다.
+#   관리자 페이지 → api     /api/v1/*   (만들기 · 공개 · 설정 — 설계 서비스)
+#   챗봇 페이지   → runtime /v1/*       (대화 — 대화 실행 서비스. 브라우저에는 그래프가 내려가지 않는다)
+# 대화 실행 서비스는 설계 서비스(api)의 DB 를 읽지 않는다. 공개 스냅샷을 내부 API 로 받아 자기 DB 에 둔다.
+#   api → runtime : PUT /internal/bots/{봇}/releases/{번호}   (공개 · 학습 · 스킨 저장 때)
+#   docs/설계_MSA_전환.md 참고
 name: botstudio
 
 services:
@@ -38,6 +43,9 @@ services:
     image: botstudio-api:php8.5
     container_name: botstudio-api
     working_dir: /var/www/html
+    # 시작 스크립트는 이미지에 구운 것 대신 저장소의 것을 쓴다 — 스크립트를 고쳐도 이미지를 다시 만들 필요가 없다
+    entrypoint: ["sh", "/var/www/html/docker/entrypoint.sh"]
+    command: ["php-fpm"]
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
@@ -48,6 +56,9 @@ services:
       DB_DATABASE: ${DB_DATABASE:-botstudio}
       DB_USERNAME: ${DB_USERNAME:-botstudio}
       DB_PASSWORD: ${DB_PASSWORD:-botstudio_local}
+      # 릴리스(공개 스냅샷)를 보낼 곳. 실행 서비스가 떠 있지 않아도 설계 서비스는 뜨고, 못 보낸 것은 나중에 다시 보낸다
+      RUNTIME_URL: http://runtime:3000
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-botstudio_local_internal_secret}
     volumes:
       - ../botstudio-api:/var/www/html
     depends_on:
@@ -97,7 +108,8 @@ services:
     container_name: botstudio-chat
     working_dir: /app
     environment:
-      API_INTERNAL_URL: http://api-web
+      # 챗봇 페이지는 대화 실행 서비스의 대화 API(/v1/*)만 부른다. 설계 서비스는 부르지 않는다
+      RUNTIME_INTERNAL_URL: http://runtime:3000
       NEXT_TELEMETRY_DISABLED: "1"
       WATCHPACK_POLLING: "true"
     ports:
@@ -107,10 +119,56 @@ services:
       - chat-node-modules:/app/node_modules
       - chat-next:/app/.next
     depends_on:
-      - api-web
+      - runtime
+
+  runtime-db:
+    image: mysql:26.10.0
+    container_name: botstudio-runtime-db
+    environment:
+      MYSQL_DATABASE: botstudio_runtime
+      MYSQL_USER: runtime
+      MYSQL_PASSWORD: ${RUNTIME_DB_PASSWORD:-runtime_local}
+      MYSQL_ROOT_PASSWORD: ${RUNTIME_DB_ROOT_PASSWORD:-root_local}
+      TZ: Asia/Seoul
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "127.0.0.1:${RUNTIME_MYSQL_PORT:-3331}:3306"
+    volumes:
+      - runtime-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  runtime:
+    build: ../botstudio-runtime/docker
+    image: botstudio-runtime:node26
+    container_name: botstudio-runtime
+    working_dir: /app
+    environment:
+      PORT: "3000"
+      # 설계 서비스와 나눠 갖는 비밀 — 내부 API(/internal/*)는 이 값이 있어야 받는다
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-botstudio_local_internal_secret}
+      RUNTIME_DB_HOST: runtime-db
+      RUNTIME_DB_PORT: "3306"
+      RUNTIME_DB_USER: runtime
+      RUNTIME_DB_PASSWORD: ${RUNTIME_DB_PASSWORD:-runtime_local}
+      RUNTIME_DB_NAME: botstudio_runtime
+    ports:
+      - "127.0.0.1:${RUNTIME_PORT:-8300}:3000"
+    volumes:
+      - ../botstudio-runtime:/app
+      - runtime-node-modules:/app/node_modules
+    depends_on:
+      runtime-db:
+        condition: service_healthy
 
 volumes:
   mysql-data:
+  runtime-mysql-data:
+  runtime-node-modules:
   admin-node-modules:
   admin-next:
   chat-node-modules:
