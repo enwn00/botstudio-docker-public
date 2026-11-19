@@ -4,6 +4,7 @@
 #   chat    : 챗봇 페이지 · 고객 화면 (Next.js)       ../botstudio-chat    → http://localhost:3300
 #   api     : 설계 서비스 (Laravel, php-fpm)          ../botstudio-api
 #   api-web : nginx → api                                                  → http://localhost:8200/api/...
+#   api-scheduler : 설계 서비스의 스케줄(1분마다 못 보낸 릴리스 다시 보내기)
 #   mysql   : MySQL (설계 서비스의 DB)                                     → 127.0.0.1:3330
 #   runtime    : 대화 실행 서비스 (Node.js)           ../botstudio-runtime → http://localhost:8300
 #   runtime-db : MySQL (실행 서비스만 쓰는 DB)                             → 127.0.0.1:3331
@@ -12,9 +13,24 @@
 #   관리자 페이지 → api     /api/v1/*   (만들기 · 공개 · 설정 — 설계 서비스)
 #   챗봇 페이지   → runtime /v1/*       (대화 — 대화 실행 서비스. 브라우저에는 그래프가 내려가지 않는다)
 # 대화 실행 서비스는 설계 서비스(api)의 DB 를 읽지 않는다. 공개 스냅샷을 내부 API 로 받아 자기 DB 에 둔다.
-#   api → runtime : PUT /internal/bots/{봇}/releases/{번호}   (공개 · 학습 · 스킨 저장 때)
+#   api → runtime : PUT /internal/bots/{봇}/releases/{번호}   (공개 · 학습 · 스킨 저장 때, 그리고 api-scheduler 가 1분마다 못 보낸 것을)
 #   docs/설계_MSA_전환.md 참고
 name: botstudio
+
+# 설계 서비스(api)와 그 스케줄러(api-scheduler)가 함께 쓰는 환경 값
+x-api-environment: &api-environment
+  APP_ENV: local
+  APP_DEBUG: "true"
+  APP_URL: http://localhost:${API_PORT:-8200}
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_DATABASE: ${DB_DATABASE:-botstudio}
+  DB_USERNAME: ${DB_USERNAME:-botstudio}
+  DB_PASSWORD: ${DB_PASSWORD:-botstudio_local}
+  # 릴리스(공개 스냅샷)를 보낼 곳. 실행 서비스가 떠 있지 않아도 설계 서비스는 뜨고, 못 보낸 것은 나중에 다시 보낸다
+  RUNTIME_URL: http://runtime:3000
+  INTERNAL_SECRET: ${INTERNAL_SECRET:-botstudio_local_internal_secret}
 
 services:
   mysql:
@@ -46,19 +62,7 @@ services:
     # 시작 스크립트는 이미지에 구운 것 대신 저장소의 것을 쓴다 — 스크립트를 고쳐도 이미지를 다시 만들 필요가 없다
     entrypoint: ["sh", "/var/www/html/docker/entrypoint.sh"]
     command: ["php-fpm"]
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
-      APP_URL: http://localhost:${API_PORT:-8200}
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: "3306"
-      DB_DATABASE: ${DB_DATABASE:-botstudio}
-      DB_USERNAME: ${DB_USERNAME:-botstudio}
-      DB_PASSWORD: ${DB_PASSWORD:-botstudio_local}
-      # 릴리스(공개 스냅샷)를 보낼 곳. 실행 서비스가 떠 있지 않아도 설계 서비스는 뜨고, 못 보낸 것은 나중에 다시 보낸다
-      RUNTIME_URL: http://runtime:3000
-      INTERNAL_SECRET: ${INTERNAL_SECRET:-botstudio_local_internal_secret}
+    environment: *api-environment
     volumes:
       - ../botstudio-api:/var/www/html
     depends_on:
@@ -70,6 +74,22 @@ services:
       timeout: 3s
       retries: 100
       start_period: 10s
+
+  # 설계 서비스의 스케줄(routes/console.php)을 돌린다 — 1분마다 못 보낸 릴리스를 다시 보내고 지운 봇을 내린다.
+  # 시작 준비(의존성 · 마이그레이션 · 시드)는 api 가 끝낸 뒤에 뜨므로 여기서는 스케줄만 돌린다.
+  api-scheduler:
+    build: ../botstudio-api/docker
+    image: botstudio-api:php8.5
+    container_name: botstudio-api-scheduler
+    working_dir: /var/www/html
+    entrypoint: ["php", "artisan"]
+    command: ["schedule:work"]
+    environment: *api-environment
+    volumes:
+      - ../botstudio-api:/var/www/html
+    depends_on:
+      api:
+        condition: service_healthy
 
   api-web:
     image: nginx:1.31.8-alpine
@@ -156,6 +176,12 @@ services:
       RUNTIME_DB_USER: runtime
       RUNTIME_DB_PASSWORD: ${RUNTIME_DB_PASSWORD:-runtime_local}
       RUNTIME_DB_NAME: botstudio_runtime
+      # 대화 API(/v1/*)를 고객 주소마다 1분에 몇 번까지 받을지(0 이면 제한 없음)
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      # 챗봇 페이지(Next.js)를 한 번 거쳐 들어오므로, X-Forwarded-For 의 마지막 주소를 고객 주소로 본다
+      TRUST_PROXY_HOPS: "1"
+      # 이 시간 동안 입력이 없던 대화 세션을 지운다. 0 이면 지우지 않는다(대화 기록 서비스가 없어 지운 대화는 다시 볼 수 없다)
+      SESSION_IDLE_HOURS: ${SESSION_IDLE_HOURS:-0}
     ports:
       - "127.0.0.1:${RUNTIME_PORT:-8300}:3000"
     volumes:
