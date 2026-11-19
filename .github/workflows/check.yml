@@ -1,0 +1,53 @@
+# 구성 파일 검사 — main 에 올리거나 PR 을 열 때 compose 파일과 스크립트가 읽히는지 본다.
+# 서비스를 실제로 띄우지는 않는다(코드는 다른 저장소에 있다). scripts/check-shared-code.sh 도 다른 저장소가 있어야 해서 여기서는 돌리지 않는다.
+name: 검사
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 개발용 compose 가 읽히는지
+        run: docker compose -f docker-compose.yml config -q
+
+      - name: 운영용 compose 는 비밀 값 없이는 읽히지 않는지
+        run: |
+          if docker compose -f docker-compose.prod.yml --env-file .env.prod.example config -q 2> out.txt; then
+            echo "비밀 값이 빈 예시 파일로 읽혔습니다 — 기본값이 생긴 것은 아닌지 확인하세요"; exit 1
+          fi
+          grep -q "넣어 주세요" out.txt
+
+      - name: 운영용 compose 가 읽히고 포트를 열지 않는지
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ADMIN_PUBLIC_URL: https://bot-admin.example.com
+          CHAT_PUBLIC_URL: https://bot.example.com
+          DB_PASSWORD: ci-design-db-password
+          DB_ROOT_PASSWORD: ci-design-db-root-password
+          INTERNAL_SECRET: ci-internal-secret-0123
+          RUNTIME_DB_PASSWORD: ci-runtime-db-password
+          RUNTIME_DB_ROOT_PASSWORD: ci-runtime-db-root-password
+        run: |
+          docker compose -f docker-compose.prod.yml --profile tunnel config > prod.yml
+          if grep -q "published:" prod.yml; then echo "운영 구성이 컴퓨터의 포트를 엽니다"; grep -B4 "published:" prod.yml; exit 1; fi
+          docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml config > local.yml
+          test "$(grep -c 'published:' local.yml)" = "$(grep -B4 'published:' local.yml | grep -c 'host_ip: 127.0.0.1')"
+
+      - name: 스크립트 문법
+        run: |
+          bash -n scripts/prod.sh
+          bash -n scripts/check-shared-code.sh
+          shellcheck --severity=error scripts/prod.sh scripts/check-shared-code.sh
+
+      - name: 도우미가 공개 명령을 막는지
+        run: |
+          cp .env.prod.example .env.prod
+          if scripts/prod.sh public-up > out.txt 2>&1; then echo "공개 명령이 막히지 않았습니다"; exit 1; fi
+          grep -q "보류" out.txt
