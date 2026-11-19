@@ -1,16 +1,19 @@
 # botstudio-docker
 
-봇 스튜디오의 네 프로젝트를 로컬에서 함께 띄우는 실행 구성입니다. 코드는 없고, Docker Compose 파일과 nginx 설정, 설계 문서만 있습니다.
+봇 스튜디오의 프로젝트들을 로컬에서 함께 띄우는 실행 구성입니다. 코드는 없고, Docker Compose 파일과 nginx 설정, 설계 문서만 있습니다.
+
+**프로젝트가 처음이면 [docs/프로젝트_안내.md](docs/프로젝트_안내.md) 부터 읽으세요.** 무엇을 하는 도구인지, 어떻게 생겼는지, 어디를 보면 되는지 그 문서 하나에 있습니다.
 
 ## 폴더 놓는 법
 
-네 저장소를 한 폴더 아래 나란히 받습니다.
+저장소들을 한 폴더 아래 나란히 받습니다.
 
 ```
 botstudio/
 ├── botstudio-api/      서버 (Laravel)
 ├── botstudio-admin/    관리자 페이지 (Next.js)
 ├── botstudio-chat/     챗봇 페이지 (Next.js)
+├── botstudio-runtime/  대화 실행 서비스 (Node.js)
 └── botstudio-docker/   ← 여기
 ```
 
@@ -28,7 +31,9 @@ docker compose up -d --build
 | http://localhost:3200 | 관리자 페이지 |
 | http://localhost:3300 | 챗봇 페이지 — 봇 고르기 (`/b1` 처럼 봇 주소로 바로 들어가도 됩니다) |
 | http://localhost:8200/api/v1/health | 서버 상태 |
-| 127.0.0.1:3330 | MySQL (`botstudio` / `botstudio_local`, DB `botstudio`) |
+| http://localhost:8300/health | 대화 실행 서비스 상태 |
+| 127.0.0.1:3330 | MySQL — 설계 서비스의 DB (`botstudio` / `botstudio_local`, DB `botstudio`) |
+| 127.0.0.1:3331 | MySQL — 실행 서비스의 DB (`runtime` / `runtime_local`, DB `botstudio_runtime`) |
 
 모든 포트는 `127.0.0.1` 에만 열립니다. 포트를 바꾸려면 `.env.example` 을 `.env` 로 복사해 고칩니다.
 
@@ -48,6 +53,9 @@ docker compose exec admin npm run typecheck            # 관리자 페이지 타
 docker compose exec admin npm run lint
 docker compose exec chat npm run typecheck             # 챗봇 페이지 타입 검사
 docker compose exec chat npm run lint
+docker compose exec runtime npm test                   # 대화 실행 서비스 테스트
+docker compose exec runtime npm run typecheck
+docker compose exec runtime npm run lint
 ```
 
 ## 서비스
@@ -55,12 +63,16 @@ docker compose exec chat npm run lint
 | 서비스 | 이미지 | 하는 일 |
 |---|---|---|
 | `mysql` | `mysql:26.10.0` | 저장소 |
-| `api` | `../botstudio-api/docker` (php 8.5 fpm) | Laravel. 시작할 때 의존성 설치 → 마이그레이션 → 시드(비어 있을 때만) |
+| `api` | `../botstudio-api/docker` (php 8.5 fpm) | 설계 서비스(Laravel). 시작할 때 의존성 설치 → 마이그레이션 → 시드(비어 있을 때만) → 못 보낸 릴리스 보내기 |
 | `api-web` | `nginx:1.31.8-alpine` | `api` 앞단. 8200 포트 |
 | `admin` | `../botstudio-admin/docker` (node 26) | 관리자 페이지 개발 서버. `/api/*` → `api-web` |
-| `chat` | `../botstudio-chat/docker` (node 26) | 챗봇 페이지 개발 서버. `/api/chat/*` → `api-web` |
+| `chat` | `../botstudio-chat/docker` (node 26) | 챗봇 페이지 개발 서버. `/runtime/v1/*` → `runtime` |
+| `runtime` | `../botstudio-runtime/docker` (node 26) | 대화 실행 서비스. 공개 스냅샷을 받아 고객과 대화한다. 8300 포트 |
+| `runtime-db` | `mysql:26.10.0` | 실행 서비스만 쓰는 저장소(스냅샷 · 대화 세션) |
 
 ## 문서
 
-- [docs/설계_프로젝트_분리.md](docs/설계_프로젝트_분리.md) — 왜 넷으로 나눴는지, API 경계, 다음 순서
+- [docs/프로젝트_안내.md](docs/프로젝트_안내.md) — **먼저 읽을 것.** 프로젝트 전체를 한 문서로
+- [docs/설계_프로젝트_분리.md](docs/설계_프로젝트_분리.md) — 왜 저장소를 나눴는지, API 경계, 다음 순서
+- [docs/설계_MSA_전환.md](docs/설계_MSA_전환.md) — 대화 실행 서비스를 따로 떼는 설계: 서비스 경계, 공개 스냅샷 · 대화 API · 이벤트 계약, 옮기는 순서
 - `docs/작업_현황_v1.md`, `docs/README_v1_한폴더_시절.md` — 한 폴더였을 때의 기록
