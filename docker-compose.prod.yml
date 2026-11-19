@@ -1,0 +1,250 @@
+# 봇 스튜디오 — 운영용 구성(켜 둔 내 컴퓨터에서 Cloudflare Tunnel 로 공개할 때).
+# 개발용 docker-compose.yml 과 따로 쓴다. 프로젝트 이름과 볼륨이 달라서 둘을 함께 띄워도 섞이지 않는다.
+#
+#   지금은 공개하지 않는다 — 보류(사용자 지시로 비공개 유지). 터널(--profile tunnel)을 띄우지 않고 아래 「내 컴퓨터에서만」으로만 쓴다.
+#   내 컴퓨터에서만   docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml --env-file .env.prod up -d --build
+#   공개(보류)        docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tunnel up -d --build
+#   자세한 순서       docs/배포_Cloudflare_터널.md
+#
+# 개발용과 다른 점
+#   - 코드가 이미지 안에 있다(소스 바인드 마운트 · 파일 감시 · 개발 서버 없음). 화면은 next build 결과물로 돈다.
+#   - 어떤 서비스도 PC 의 포트를 열지 않는다. 밖과 이어지는 것은 cloudflared 하나이고, 터널이 닿는 것은 화면 둘(chat · admin)뿐이다.
+#   - 비밀 값에 기본값이 없다. .env.prod 에 없으면 뜨지 않는다.
+#   - docker.sock 을 넘기지 않고 privileged 를 쓰지 않는다. 컨테이너는 권한을 더 얻지 못한다(no-new-privileges).
+#
+# 네트워크 — 닿을 수 있는 범위를 나눈다
+#   edge          cloudflared · chat · admin              터널이 닿는 곳
+#   app           chat · admin · api-web · api · api-scheduler · runtime   서비스끼리(밖으로 나가는 호출 가능: 언어 모델 · 임베딩)
+#   design-data   mysql · api · api-scheduler             설계 서비스의 DB — 인터넷으로 나가지 못한다
+#   runtime-data  runtime-db · runtime                    실행 서비스의 DB — 인터넷으로 나가지 못한다
+#   실행 서비스는 설계 서비스의 DB 에, 설계 서비스는 실행 서비스의 DB 에 닿을 길이 없다.
+
+name: botstudio-prod
+
+x-common: &common
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+# 설계 서비스(api)와 그 스케줄러(api-scheduler)가 함께 쓰는 환경 값
+x-api-environment: &api-environment
+  APP_NAME: 봇 스튜디오
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?APP_KEY 를 .env.prod 에 넣어 주세요}
+  APP_URL: ${ADMIN_PUBLIC_URL:?ADMIN_PUBLIC_URL 을 .env.prod 에 넣어 주세요}
+  APP_LOCALE: ko
+  APP_TIMEZONE: Asia/Seoul
+  # 기록은 파일이 아니라 컨테이너 출력으로 낸다(docker compose logs 로 본다)
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_DATABASE: botstudio
+  DB_USERNAME: botstudio
+  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 .env.prod 에 넣어 주세요}
+  CACHE_STORE: database
+  SESSION_DRIVER: array
+  QUEUE_CONNECTION: sync
+  RUNTIME_URL: http://runtime:3000
+  INTERNAL_SECRET: ${INTERNAL_SECRET:?INTERNAL_SECRET 을 .env.prod 에 넣어 주세요}
+  # 말로 만들기(관리자 도구)에 쓰는 언어 모델. 없으면 그 기능만 쓸 수 없다고 알린다
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+
+services:
+  mysql:
+    <<: *common
+    image: mysql:26.10.0
+    environment:
+      MYSQL_DATABASE: botstudio
+      MYSQL_USER: botstudio
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 .env.prod 에 넣어 주세요}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD 를 .env.prod 에 넣어 주세요}
+      TZ: Asia/Seoul
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [design-data]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  api:
+    <<: *common
+    build:
+      context: ../botstudio-api
+      dockerfile: docker/Dockerfile.prod
+      target: app
+    image: botstudio-api:prod
+    environment:
+      <<: *api-environment
+      # 봇이 하나도 없을 때 예시 봇(가상의 공유오피스 고객센터)을 넣는다. 넣지 않으려면 false
+      SEED_DEMO: ${SEED_DEMO:-true}
+    networks: [app, design-data]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/backend-ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 100
+      start_period: 10s
+
+  # 설계 서비스의 스케줄 — 1분마다 못 보낸 릴리스를 다시 보내고 지운 봇을 내린다
+  api-scheduler:
+    <<: *common
+    image: botstudio-api:prod
+    user: www-data
+    entrypoint: ["php", "artisan"]
+    command: ["schedule:work"]
+    environment: *api-environment
+    networks: [app, design-data]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # 설계 서비스 앞의 nginx. 관리자 페이지만 부른다 — 밖에 주소를 주지 않는다
+  api-web:
+    <<: *common
+    build:
+      context: ../botstudio-api
+      dockerfile: docker/Dockerfile.prod
+      target: web
+    image: botstudio-api-web:prod
+    networks: [app]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # 관리자 페이지. 로그인이 아직 없으므로 터널에서 반드시 Cloudflare Access 뒤에 둔다(docs/배포_Cloudflare_터널.md)
+  admin:
+    <<: *common
+    build:
+      context: ../botstudio-admin
+      dockerfile: docker/Dockerfile.prod
+      args:
+        API_INTERNAL_URL: http://api-web
+        # 화면의 「챗봇 페이지 열기」가 가리킬 공개 주소 — 빌드할 때 굳는다
+        NEXT_PUBLIC_CHAT_URL: ${CHAT_PUBLIC_URL:?CHAT_PUBLIC_URL 을 .env.prod 에 넣어 주세요}
+    image: botstudio-admin:prod
+    networks: [edge, app]
+    depends_on:
+      - api-web
+
+  # 챗봇 페이지(고객 화면). 밖에 공개하는 것은 이것 하나다. /runtime/v1/* 만 대화 실행 서비스로 넘긴다
+  chat:
+    <<: *common
+    build:
+      context: ../botstudio-chat
+      dockerfile: docker/Dockerfile.prod
+      args:
+        RUNTIME_INTERNAL_URL: http://runtime:3000
+    image: botstudio-chat:prod
+    networks: [edge, app]
+    depends_on:
+      runtime:
+        condition: service_healthy
+
+  runtime-db:
+    <<: *common
+    image: mysql:26.10.0
+    environment:
+      MYSQL_DATABASE: botstudio_runtime
+      MYSQL_USER: runtime
+      MYSQL_PASSWORD: ${RUNTIME_DB_PASSWORD:?RUNTIME_DB_PASSWORD 를 .env.prod 에 넣어 주세요}
+      MYSQL_ROOT_PASSWORD: ${RUNTIME_DB_ROOT_PASSWORD:?RUNTIME_DB_ROOT_PASSWORD 를 .env.prod 에 넣어 주세요}
+      TZ: Asia/Seoul
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes:
+      - runtime-mysql-data:/var/lib/mysql
+    networks: [runtime-data]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  runtime:
+    <<: *common
+    build:
+      context: ../botstudio-runtime
+      dockerfile: docker/Dockerfile.prod
+    image: botstudio-runtime:prod
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?INTERNAL_SECRET 을 .env.prod 에 넣어 주세요}
+      RUNTIME_DB_HOST: runtime-db
+      RUNTIME_DB_PORT: "3306"
+      RUNTIME_DB_USER: runtime
+      RUNTIME_DB_PASSWORD: ${RUNTIME_DB_PASSWORD:?RUNTIME_DB_PASSWORD 를 .env.prod 에 넣어 주세요}
+      RUNTIME_DB_NAME: botstudio_runtime
+      # 대화 API 를 고객 주소마다 1분에 몇 번까지 받을지. 누구나 들어오는 곳이라 개발용(120)보다 낮게 둔다
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      # 고객 → Cloudflare → cloudflared → 챗봇 페이지 → 여기. Cloudflare 가 X-Forwarded-For 의 맨 뒤에 고객 주소를 붙이고,
+      # 챗봇 페이지(Next 의 넘기기)는 그 헤더를 고치지 않고 넘긴다(확인함). 그래서 믿을 프록시는 1 — 바로 앞의 챗봇 페이지 — 이고, 헤더의 맨 뒤 주소가 고객이다.
+      # 2 로 두면 고객이 직접 써넣은 앞쪽 주소를 믿게 되어 호출 제한을 피해 갈 수 있다
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      # 이 시간 동안 입력이 없던 대화 세션을 지운다. 공개 데모에서는 남의 대화를 오래 두지 않는다
+      SESSION_IDLE_HOURS: ${SESSION_IDLE_HOURS:-24}
+      # 지식 검색과 답 생성. 키가 있으면 진짜(Voyage 임베딩 · Claude 답), 없으면 가짜로 돈다 — /health 의 knowledge 로 확인
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      LLM_EFFORT: ${LLM_EFFORT:-low}
+      LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-20000}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-voyage-4}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
+      KNOWLEDGE_MIN_SCORE: ${KNOWLEDGE_MIN_SCORE:-}
+      # 비용 상한 — 누구나 들어오는 곳이라 꼭 둔다. 넘으면 언어 모델을 부르지 않고 안내한다(시나리오 · 간편 답변 · 상담사 연결은 그대로 된다).
+      # 언어 모델 호출 수(답 · 인텐트 보조 · 이어지는 질문 다시 쓰기)는 하루 전체와 대화 하나마다, 고객 말 임베딩은 하루 전체로 센다. 0 이면 제한 없음.
+      # 오늘 쓴 양은 실행 서비스 /health 의 knowledge.usage 에 나온다. 제공자 쪽 월 지출 한도도 따로 정해 둔다
+      LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-300}
+      LLM_SESSION_LIMIT: ${LLM_SESSION_LIMIT:-20}
+      EMBEDDING_DAILY_LIMIT: ${EMBEDDING_DAILY_LIMIT:-3000}
+      USAGE_TIMEZONE: ${USAGE_TIMEZONE:-Asia/Seoul}
+      # 챗봇 화면 맨 위에 띄우는 안내 문장. 공개 데모에서는 「실제 개인정보를 넣지 마세요」를 띄운다. 비우면 띄우지 않는다
+      DEMO_NOTICE: ${DEMO_NOTICE:-}
+    networks: [app, runtime-data]
+    depends_on:
+      runtime-db:
+        condition: service_healthy
+
+  # 밖과 이어지는 유일한 문. 공유기 포트를 열지 않고 Cloudflare 쪽으로 나가는 연결만 만든다.
+  # 어느 주소를 어느 서비스로 보낼지는 Cloudflare 의 터널 설정(공개 호스트 이름)에서 정한다: 챗봇 주소 → http://chat:3000 , 관리자 주소 → http://admin:3000
+  # 터널은 이 프로젝트만 쓰는 것을 따로 만든다 — 같은 PC 에 다른 프로젝트가 있어도 서로의 컨테이너에 닿지 않는다
+  cloudflared:
+    <<: *common
+    image: cloudflare/cloudflared:2026.11.1
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks: [edge]
+    depends_on:
+      - chat
+      - admin
+    profiles: ["tunnel"]
+
+networks:
+  edge:
+  app:
+  design-data:
+    internal: true
+  runtime-data:
+    internal: true
+
+volumes:
+  mysql-data:
+  runtime-mysql-data:
