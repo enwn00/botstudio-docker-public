@@ -1,8 +1,33 @@
 # botstudio-docker
 
-봇 스튜디오의 프로젝트들을 로컬에서 함께 띄우는 실행 구성입니다. 코드는 없고, Docker Compose 파일과 nginx 설정, 설계 문서만 있습니다.
+**봇 스튜디오**는 상담 챗봇을 만들고 운영하는 도구입니다. 관리자가 화면에서 시나리오(대화 흐름)를 그리고 지식 문서를 올려 공개하면, 고객은 챗봇 페이지에서 그 봇과 대화합니다. 정해진 절차는 시나리오로, 그 밖의 질문은 문서에서 근거를 찾아 답합니다.
+
+이 저장소는 그 프로젝트들을 함께 띄우는 실행 구성과 문서입니다. 서비스 코드는 옆의 네 저장소에 있고, 여기에는 Docker Compose 파일 · nginx 설정 · 운영 도우미 · 설계 문서가 있습니다.
 
 **프로젝트가 처음이면 [docs/프로젝트_안내.md](docs/프로젝트_안내.md) 부터 읽으세요.** 무엇을 하는 도구인지, 어떻게 생겼는지, 어디를 보면 되는지 그 문서 하나에 있습니다.
+
+| 관리자 페이지 — 시나리오 편집기 | 챗봇 페이지 — 문서에서 찾아 답하기 |
+|---|---|
+| ![시나리오 편집기](docs/images/관리자_편집기.png) | ![챗봇이 근거와 함께 답하는 화면](docs/images/챗봇_문서답.png) |
+
+화면은 예시 봇(가상의 공유오피스 고객센터)입니다. 언어 모델 키 없이 띄우면 문서 답은 가짜 모드(찾은 조각을 그대로 옮김)로 돕니다.
+
+## 구조
+
+```mermaid
+flowchart LR
+  A[관리자] --> ADMIN[botstudio-admin<br/>관리자 페이지 · Next.js]
+  C[고객] --> CHAT[botstudio-chat<br/>챗봇 페이지 · Next.js]
+  ADMIN -- /api/v1 --> API[botstudio-api<br/>설계 서비스 · Laravel]
+  CHAT -- /v1 --> RT[botstudio-runtime<br/>대화 실행 서비스 · Node.js]
+  API -- 릴리스(공개 스냅샷) --> RT
+  API --> DB1[(MySQL)]
+  RT --> DB2[(MySQL)]
+```
+
+- 화면은 자기 서비스만 부릅니다. 관리자 페이지는 설계 서비스를, 챗봇 페이지는 대화 실행 서비스를 부릅니다.
+- 설계 서비스는 「무엇을 내보낼지」(저장 · 검사 · 공개)를, 대화 실행 서비스는 「고객과 어떻게 대화할지」를 맡습니다. 둘은 릴리스로만 이어지고 서로의 DB 를 읽지 않습니다.
+- 데모 주소: 없음 — 인터넷 공개는 보류 중입니다. 지금은 내 컴퓨터에서만 띄웁니다.
 
 ## 폴더 놓는 법
 
@@ -17,7 +42,9 @@ botstudio/
 └── botstudio-docker/   ← 여기
 ```
 
-## 실행
+## 실행 — 개발용
+
+소스 폴더를 연결해 고치는 대로 반영되는 구성입니다(`docker-compose.yml`).
 
 ```bash
 cd botstudio-docker
@@ -40,9 +67,24 @@ docker compose up -d --build
 ```bash
 docker compose ps                  # 상태
 docker compose logs -f chat        # 챗봇 페이지 로그
-docker compose down                # 멈춤 (데이터는 남음)
-docker compose down -v             # 멈추고 DB · node_modules 볼륨까지 지움
+docker compose stop                # 멈춤 (데이터는 남음)
+docker compose down -v             # 컨테이너와 DB · node_modules 볼륨까지 지움 — 만든 봇과 대화가 사라집니다
 ```
+
+## 실행 — 운영용(켜 두고 쓰는 구성)
+
+코드가 든 이미지로 띄우는 구성입니다(`docker-compose.prod.yml`). 개발용과 프로젝트 이름 · DB 가 달라서 함께 띄워도 섞이지 않습니다. 컴퓨터의 포트를 열지 않고, 비밀 값에 기본값이 없습니다.
+
+```bash
+cp .env.prod.example .env.prod     # 값 채우기는 docs/배포_Cloudflare_터널.md 4-2
+scripts/prod.sh up                 # 터널 없이 이 컴퓨터에서만: 챗봇 localhost:13300/b1 · 관리자 localhost:13200
+scripts/prod.sh check              # 환경 값 · 여는 포트 · 상태 · 내부 API 가 밖으로 안 나가는지 점검
+scripts/prod.sh usage              # 오늘 쓴 언어 모델 호출 수와 상한
+scripts/prod.sh backup             # 두 DB 를 backups/ 에 덤프
+scripts/prod.sh stop
+```
+
+Cloudflare Tunnel 로 인터넷에 내놓는 순서도 문서에 있지만 **보류 중**입니다(`scripts/prod.sh public-up` 은 거절합니다). 자세한 것은 [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md).
 
 ## 확인 명령
 
@@ -59,9 +101,9 @@ docker compose exec runtime npm run lint
 scripts/check-shared-code.sh                           # 엔진 사본 · 두 서비스에 겹친 상수가 같은지
 ```
 
-각 저장소(`api` · `runtime` · `admin` · `chat`)에는 위 검사를 GitHub 에서 돌리는 CI 설정(`.github/workflows/`)이 있습니다. `scripts/check-shared-code.sh` 는 저장소 다섯이 나란히 있어야 해서 로컬에서만 돌립니다.
+각 저장소(`api` · `runtime` · `admin` · `chat`)에는 위 검사와 운영 이미지 만들기를 GitHub 에서 돌리는 CI 설정(`.github/workflows/`)이 있습니다. 이 저장소의 CI 는 compose 파일과 스크립트가 읽히는지, 운영 구성이 포트를 열지 않는지를 봅니다. `scripts/check-shared-code.sh` 는 저장소 다섯이 나란히 있어야 해서 로컬에서만 돌립니다.
 
-## 서비스
+## 서비스(개발용 구성)
 
 | 서비스 | 이미지 | 하는 일 |
 |---|---|---|
