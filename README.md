@@ -78,6 +78,7 @@ scripts/check-shared-code.sh                           # 엔진 사본 · 두 �
 
 - [docs/프로젝트_안내.md](docs/프로젝트_안내.md) — **먼저 읽을 것.** 프로젝트 전체를 한 문서로
 - [docs/백엔드_구조_점검.md](docs/백엔드_구조_점검.md) — 백엔드 두 서비스 점검: MSA 전환 범위, 테스트, 모듈화, 클린 코드, DB 조회, 구성 · 의존성 주입, 고도화 목록
+- [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md) — 켜 둔 내 컴퓨터에서 Docker + Cloudflare Tunnel 로 공개하기. **공개는 보류(사용자 지시로 비공개 유지)** — 지금은 터널 없이 내 컴퓨터에서만 띄운다(운영용 구성 `docker-compose.prod.yml`)
 - [docs/설계_프로젝트_분리.md](docs/설계_프로젝트_분리.md) — 왜 저장소를 나눴는지, API 경계, 다음 순서
 - [docs/설계_MSA_전환.md](docs/설계_MSA_전환.md) — 대화 실행 서비스를 따로 떼는 설계: 서비스 경계, 공개 스냅샷 · 대화 API · 이벤트 계약, 옮기는 순서
 - `docs/작업_현황_v1.md`, `docs/README_v1_한폴더_시절.md` — 한 폴더였을 때의 기록
