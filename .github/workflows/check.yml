@@ -35,9 +35,10 @@ jobs:
           RUNTIME_DB_PASSWORD: ci-runtime-db-password
           RUNTIME_DB_ROOT_PASSWORD: ci-runtime-db-root-password
         run: |
-          docker compose -f docker-compose.prod.yml --profile tunnel config > prod.yml
+          docker compose -f docker-compose.prod.yml --profile demo --profile tunnel config > prod.yml
           if grep -q "published:" prod.yml; then echo "운영 구성이 컴퓨터의 포트를 엽니다"; grep -B4 "published:" prod.yml; exit 1; fi
-          docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml config > local.yml
+          docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml --profile demo config > local.yml
+          grep -q 'admin-demo' local.yml
           test "$(grep -c 'published:' local.yml)" = "$(grep -B4 'published:' local.yml | grep -c 'host_ip: 127.0.0.1')"
 
       - name: 스크립트 문법
@@ -50,4 +51,4 @@ jobs:
         run: |
           cp .env.prod.example .env.prod
           if scripts/prod.sh public-up > out.txt 2>&1; then echo "공개 명령이 막히지 않았습니다"; exit 1; fi
-          grep -q "보류" out.txt
+          grep -q "BOTSTUDIO_ALLOW_PUBLIC" out.txt

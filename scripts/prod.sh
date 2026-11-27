@@ -8,7 +8,7 @@
 #   scripts/prod.sh usage         오늘 쓴 언어 모델 · 임베딩 호출 수와 상한
 #   scripts/prod.sh check         띄운 뒤 점검 — 환경 값, 열린 포트, 상태, 내부 API 가 밖으로 안 나가는지
 #   scripts/prod.sh backup [폴더] 두 DB 를 덤프한다(기본 폴더: backups/)
-#   scripts/prod.sh public-up     터널까지 띄워 인터넷에 공개한다 — 보류 중. BOTSTUDIO_ALLOW_PUBLIC=yes 를 줘야만 동작한다
+#   scripts/prod.sh public-up     터널까지 띄워 인터넷에 공개한다. 실수로 치지 않게 BOTSTUDIO_ALLOW_PUBLIC=yes 를 줘야만 동작한다
 #
 # 환경 값 파일은 .env.prod 를 쓴다(ENV_FILE 로 바꿀 수 있다). 자세한 순서는 docs/배포_Cloudflare_터널.md.
 set -euo pipefail
@@ -138,8 +138,8 @@ case "$cmd" in
 
   public-up)
     need_env
-    # 공개는 보류(사용자 지시로 비공개 유지). 실수로 치지 않게 한 번 더 막는다
-    [ "${BOTSTUDIO_ALLOW_PUBLIC:-}" = "yes" ] || die "공개는 보류 중입니다. 정말 인터넷에 내놓으려면 BOTSTUDIO_ALLOW_PUBLIC=yes 를 주고 다시 실행하세요(docs/배포_Cloudflare_터널.md 4-4 · 4-5)."
+    # 인터넷에 내놓는 명령이다. 실수로 치지 않게 한 번 더 막는다
+    [ "${BOTSTUDIO_ALLOW_PUBLIC:-}" = "yes" ] || die "인터넷에 공개하는 명령입니다. 정말 내놓으려면 BOTSTUDIO_ALLOW_PUBLIC=yes 를 주고 다시 실행하세요(docs/배포_Cloudflare_터널.md 4-4 · 4-5)."
     [ -n "$(env_value TUNNEL_TOKEN)" ] || die "TUNNEL_TOKEN 이 비어 있습니다."
     docker compose "${PUBLIC_FILES[@]}" --env-file "$ENV_FILE" --profile demo --profile tunnel up -d --build "$@"
     echo "터널을 띄웠습니다. 지금부터 인터넷에서 들어올 수 있습니다."
