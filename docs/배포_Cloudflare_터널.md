@@ -59,6 +59,23 @@ flowchart LR
 | `design-data` | mysql · api · api-scheduler · api-demo | 설계 서비스의 DB. 인터넷으로 나가지 못함 |
 | `runtime-data` | runtime-db · runtime | 실행 서비스의 DB. 인터넷으로 나가지 못함 |
 
+### 보안 헤더
+
+화면 둘(챗봇 · 관리자)은 모든 화면 응답에 아래 헤더를 붙입니다(`next.config.ts`).
+
+| 헤더 | 값 | 뜻 |
+|---|---|---|
+| `X-Frame-Options` · CSP 의 `frame-ancestors` | `DENY` · `'none'` | 다른 사이트가 이 화면을 틀(iframe) 안에 넣어 누르게 하지 못함 |
+| `X-Content-Type-Options` | `nosniff` | 브라우저가 내용 종류를 짐작해 바꿔 읽지 않음 |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | 다른 사이트로 나갈 때 주소의 경로를 넘기지 않음 |
+| `Permissions-Policy` | 카메라 · 마이크 · 위치 · 결제 끔 | 쓰지 않는 기능을 쓰지 않는다고 밝힘 |
+| `Content-Security-Policy` | `default-src 'self'` … | 스크립트 · 글꼴 · 그림 · 요청을 이 사이트의 것만 허용. **운영 빌드에서만** 붙음(개발 서버는 eval 과 웹소켓을 씀) |
+
+- 넘겨받은 API 응답에는 화면 앱의 헤더가 붙지 않아, 대화 실행 서비스와 설계 서비스 앞의 nginx 가 `nosniff` 를 직접 붙입니다. 대화 API 응답은 `Cache-Control: no-store` 입니다(대화 내용이 중간에 저장되지 않게).
+- CSP 는 인라인 스크립트를 허용합니다(`'unsafe-inline'`). Next 가 화면을 채우는 데 쓰기 때문이고, 요청마다 nonce 를 붙이는 더 엄한 방식은 넣지 않았습니다. 바깥 스크립트를 불러오는 것과 바깥으로 요청을 보내는 것은 막힙니다.
+- HTTPS 강제(HSTS)는 여기서 붙이지 않습니다 — HTTPS 는 Cloudflare 가 붙이므로 Cloudflare 쪽 설정에서 켭니다.
+- `scripts/smoke.sh` 가 이 헤더들이 실제로 나가는지 봅니다.
+
 ### 읽기 전용 데모 관리자
 
 관리자 페이지에는 로그인이 없어서 진짜 관리자 주소는 Access 뒤에 둡니다. 그러면 다른 사람은 관리자 화면을 볼 수 없으니, 보여 주기용으로 **바꿀 수 없는 관리자**를 하나 더 띄웁니다(compose 프로필 `demo`, `scripts/prod.sh` 는 늘 함께 띄웁니다).
@@ -314,6 +331,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 | 백업 | 덤프를 빈 DB 에 넣어 봇 · 시나리오 · 지식 문서 수가 같은 것을 확인 |
 | 도우미 | `scripts/prod.sh` 의 status · usage · check · backup, 그리고 공개 명령이 확인 값 없이는 거절되는 것 |
 | 화면 이미지의 빌드가 바깥에 기대지 않는 것(2026-11-27) | 챗봇 운영 이미지를 만들 때 빌드 단계가 바깥 연결 없이 끝남. 띄운 화면의 CSS 에 글꼴 정의 124개 · Google 주소 0곳. 관리자 이미지는 GitHub 의 검사가 같은 방식으로 만듦 |
+| 보안 헤더(2026-11-27) | 두 화면을 운영 빌드로 만들어 띄우고 브라우저로 확인: CSP 가 붙은 채로 챗봇 대화(문서 답) · 관리자 봇 목록 · 시나리오 편집기가 되고, CSP 위반 · 콘솔 오류 0건. 넘겨받은 API 응답의 `nosniff` · `no-store` 는 개발용 스택에서 확인 |
 | 터널 컨테이너에서 이 컴퓨터의 포트(2026-11-27) | `extra_hosts` 를 준 컨테이너에서 `host.docker.internal` · `gateway.docker.internal` 이 `192.0.2.1`(없는 주소)로 풀림. 주지 않으면 `192.168.65.254`(이 컴퓨터)로 풀림 |
 | 읽기 전용 데모 관리자(2026-11-27) | 열한 개 서비스가 모두 뜨고 `check` 가 모두 통과. 봇 목록 200, 바꾸는 요청 403, 미리보기 대화 시작 201. 같은 주소로 130번 → 120번 성공 · 10번 429(`Retry-After`), 다른 주소는 따로 셈, 진짜 관리자는 제한 없음. 화면 위의 「읽기 전용 데모」 표시와, 새 봇 만들기를 눌렀을 때 그 자리에 나오는 거절 문구 |
 | 임시 주소로 터널 경로(2026-11-27) | `cloudflared` 를 `edge` 네트워크에 붙여 챗봇 페이지만 연결. 밖에서 `/b1` 200(HTTPS), 대화 시작 201, `/runtime/internal/bots` 404, `/api/v1/bots` 404. 실행 서비스가 방문자의 실제 주소를 봄 — 호출 제한이 방문자마다 따로 세어짐. 확인 뒤 바로 내림 |
