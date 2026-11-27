@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# 띄워 둔 스택을 바깥에서 한 바퀴 돌려 본다 — 서비스 넷이 실제로 이어져 있는지(화면 → 설계 서비스 → 대화 실행 서비스 → DB).
+# 저장소마다의 테스트는 서비스 하나씩만 보고, 서비스 사이는 계약 테스트(가짜 응답 · 꺼내 둔 스냅샷)로만 본다. 이 스크립트가 그 사이를 실제 HTTP 로 본다.
+#
+#   scripts/smoke.sh          개발용 구성(관리자 :3200 · 챗봇 :3300)
+#   scripts/smoke.sh prod     운영 구성을 이 컴퓨터에만 띄운 것(관리자 :13200 · 챗봇 :13300 · 읽기 전용 데모 :13201)
+#
+# 예시 봇(b1, 가상의 공유오피스 고객센터)과 그 지식 문서가 공개돼 있어야 한다. 대화 하나를 실제로 만든다(대화 기록에 남는다).
+set -uo pipefail
+
+mode="${1:-dev}"
+case "$mode" in
+  dev)  ADMIN="http://localhost:${ADMIN_PORT:-3200}"; CHAT="http://localhost:${CHAT_PORT:-3300}"; DEMO="" ;;
+  prod) ADMIN="http://localhost:${PROD_LOCAL_ADMIN_PORT:-13200}"; CHAT="http://localhost:${PROD_LOCAL_CHAT_PORT:-13300}"; DEMO="http://localhost:${PROD_LOCAL_DEMO_PORT:-13201}" ;;
+  *) echo "smoke.sh: dev 또는 prod 를 주세요" >&2; exit 2 ;;
+esac
+BOT="${SMOKE_BOT:-b1}"
+
+fail=0
+ok()  { echo "  통과  $*"; }
+bad() { echo "  실패  $*"; fail=1; }
+# 주소를 불러 상태 코드와 본문을 받는다: call <메서드> <주소> [본문] → $code, $body
+call() {
+  local out
+  if [ -n "${3:-}" ]; then out="$(curl -s --max-time 30 -w '\n%{http_code}' -X "$1" -H 'Content-Type: application/json' -H 'Accept: application/json' -d "$3" "$2" || true)"
+  else out="$(curl -s --max-time 30 -w '\n%{http_code}' -X "$1" -H 'Accept: application/json' "$2" || true)"; fi
+  code="${out##*$'\n'}"; body="${out%$'\n'*}"
+}
+# 본문(JSON)에서 값을 꺼낸다: json '<파이썬 식 — d 가 본문>'
+json() { printf '%s' "$body" | python3 -I -c "import json,sys
+try:
+    d = json.load(sys.stdin); print($1)
+except Exception as e:
+    print('')" 2>/dev/null; }
+
+echo "1. 화면과 서비스가 떠 있는가"
+call GET "$CHAT/$BOT";                [ "$code" = "200" ] && ok "챗봇 페이지($CHAT/$BOT)" || bad "챗봇 페이지가 열리지 않습니다($code)"
+call GET "$ADMIN/";                   [ "$code" = "200" ] && ok "관리자 페이지($ADMIN)" || bad "관리자 페이지가 열리지 않습니다($code)"
+call GET "$ADMIN/api/v1/health";      [ "$code" = "200" ] && ok "관리자 → 설계 서비스: DB $(json "d['data']['database']")" || bad "관리자에서 설계 서비스가 닿지 않습니다($code)"
+call GET "$CHAT/runtime/v1/bots";     [ "$code" = "200" ] && [ -n "$(json "[b for b in d if b['id']=='$BOT'][0]['name']")" ] && ok "챗봇 → 대화 실행 서비스: 봇 「$(json "[b for b in d if b['id']=='$BOT'][0]['name']")」" || bad "챗봇에서 대화 실행 서비스의 봇 $BOT 가 보이지 않습니다($code)"
+
+echo "2. 설계 서비스가 만든 릴리스가 실행 서비스에 가 있는가"
+call GET "$ADMIN/api/v1/bots/$BOT/release"
+design_release="$(json "d['data']['number']")"; pending="$(json "d['data']['pending']")"
+call GET "$CHAT/runtime/v1/bots/$BOT"
+serving_release="$(json "d['release']")"
+[ -n "$design_release" ] && [ "$design_release" = "$serving_release" ] && [ "$pending" = "0" ] \
+  && ok "설계 서비스의 마지막 릴리스 $design_release = 고객에게 나가는 릴리스 $serving_release (못 보낸 것 0)" \
+  || bad "릴리스가 어긋납니다(설계 ${design_release:-?} · 나가는 것 ${serving_release:-?} · 못 보낸 것 ${pending:-?})"
+
+echo "3. 고객 대화 — 챗봇 주소로만"
+call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'
+session="$(json "d['sessionId']")"
+[ "$code" = "201" ] && [ -n "$session" ] && ok "대화 시작($session)" || bad "대화를 시작하지 못했습니다($code)"
+call POST "$CHAT/runtime/v1/sessions/$session/input" '{"type":"text","text":"취소 수수료 있어요?"}'
+source="$(json "[m for m in d['messages'] if m['type']=='bot'][-1].get('sources',[''])[0]")"
+case "$source" in "환불 규정"*) ok "문서에서 찾아 근거와 함께 답함(근거: $source)" ;; *) bad "문서 답의 근거가 환불 규정이 아닙니다(받은 근거: ${source:-없음} · $code)" ;; esac
+call POST "$CHAT/runtime/v1/sessions/$session/input" '{"type":"text","text":"예약 변경할게요"}'
+waiting="$(json "d['wait']['type']")"; form="$(json "[m for m in d['messages'] if m['type']=='form'][-1]['title']")"
+[ "$waiting" = "form" ] && ok "시나리오 시작 — 입력 폼 「$form」을 기다림" || bad "예약 변경 시나리오가 시작되지 않았습니다(기다리는 것: ${waiting:-없음})"
+call GET "$CHAT/runtime/internal/bots"; [ "$code" = "404" ] && ok "내부 API 는 챗봇 주소로 닿지 않음(404)" || bad "내부 API 가 챗봇 주소로 닿습니다($code)"
+call GET "$CHAT/runtime/v1/sessions/$session"; [ "$code" = "404" ] && ok "대화 내용을 주소로 다시 읽어 갈 수 없음(404)" || bad "대화를 GET 으로 읽을 수 있습니다($code)"
+
+echo "4. 관리자 — 미리보기와 대화 기록(설계 서비스가 실행 서비스를 부른다)"
+call POST "$ADMIN/api/v1/bots/$BOT/preview/knowledge" '{"query":"주차 되나요?"}'
+found="$(json "d['data']['reply']['source']")"
+case "$found" in *주차*) ok "검색 시험: 「주차 되나요?」 → $found" ;; *) bad "검색 시험이 주차 조각을 찾지 못했습니다(받은 것: ${found:-없음} · $code)" ;; esac
+call GET "$ADMIN/api/v1/bots/$BOT/conversations?limit=20"
+listed="$(json "[s for s in d['data']['sessions'] if s['id']=='$session'][0]['outcome']")"
+[ "$listed" = "waiting" ] && ok "방금 한 대화가 대화 기록에 「입력 중 멈춤」으로 보임" || bad "방금 한 대화가 대화 기록에 없습니다(결과: ${listed:-없음} · $code)"
+call GET "$ADMIN/api/v1/bots/$BOT/conversations/$session"
+said="$(json "[m for m in d['data']['messages'] if m['type']=='user'][0]['text']")"
+[ "$said" = "취소 수수료 있어요?" ] && ok "대화 하나의 메시지와 실행 기록 $(json "len(d['data']['trace'])")줄" || bad "대화 하나를 읽지 못했습니다($code)"
+call GET "$ADMIN/api/v1/bots/$BOT/conversations/stats?days=1"
+[ "$code" = "200" ] && [ "$(json "d['data']['total'] >= 1")" = "True" ] && ok "최근 1일 대화 $(json "d['data']['total']")건 · 못 알아들은 말 $(json "len(d['data']['missed'])")가지" || bad "대화 통계를 읽지 못했습니다($code)"
+
+if [ -n "$DEMO" ]; then
+  echo "5. 읽기 전용 데모 관리자"
+  call GET "$DEMO/api/v1/bots"; [ "$code" = "200" ] && ok "봇 목록은 보임" || bad "데모 관리자에서 봇 목록이 보이지 않습니다($code)"
+  call PATCH "$DEMO/api/v1/bots/$BOT" '{"name":"x"}'; [ "$code" = "403" ] && ok "바꾸는 요청은 거절(403)" || bad "데모 관리자가 바꾸는 요청을 거절하지 않습니다($code)"
+  call GET "$DEMO/api/v1/bots/$BOT/conversations"; [ "$code" = "403" ] && ok "대화 기록은 보여 주지 않음(403)" || bad "데모 관리자에서 대화 기록이 보입니다($code)"
+  call POST "$DEMO/api/v1/bots/$BOT/preview/knowledge" '{"query":"주차 되나요?"}'; [ "$code" = "200" ] && ok "검색 시험(저장하지 않는 미리보기)은 됨" || bad "데모 관리자에서 미리보기가 되지 않습니다($code)"
+fi
+
+if [ "$fail" = "0" ]; then echo "모두 통과했습니다."; else echo "실패한 것이 있습니다(위의 「실패」 줄)."; exit 1; fi

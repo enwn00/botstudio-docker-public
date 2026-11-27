@@ -49,7 +49,8 @@ jobs:
         run: |
           bash -n scripts/prod.sh
           bash -n scripts/check-shared-code.sh
-          shellcheck --severity=error scripts/prod.sh scripts/check-shared-code.sh
+          bash -n scripts/smoke.sh
+          shellcheck --severity=error scripts/prod.sh scripts/check-shared-code.sh scripts/smoke.sh
 
       - name: 도우미가 공개 명령을 막는지
         run: |

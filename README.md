@@ -101,9 +101,12 @@ docker compose exec runtime npm test                   # 대화 실행 서비스
 docker compose exec runtime npm run typecheck
 docker compose exec runtime npm run lint
 scripts/check-shared-code.sh                           # 엔진 사본 · 두 서비스에 겹친 상수가 같은지
+scripts/smoke.sh                                       # 띄워 둔 스택을 바깥에서 한 바퀴 — 서비스 넷이 실제로 이어져 있는지
 ```
 
 각 저장소(`api` · `runtime` · `admin` · `chat`)에는 위 검사와 운영 이미지 만들기를 GitHub 에서 돌리는 CI 설정(`.github/workflows/`)이 있습니다. 이 저장소의 CI 는 compose 파일과 스크립트가 읽히는지, 운영 구성이 포트를 열지 않는지를 봅니다. `scripts/check-shared-code.sh` 는 저장소 다섯이 나란히 있어야 해서 로컬에서만 돌립니다.
+
+`scripts/smoke.sh` 는 띄워 둔 스택에 실제로 요청을 보내 **서비스 사이**를 봅니다: 설계 서비스의 릴리스가 실행 서비스에 가 있는지, 챗봇 주소로 문서 답과 시나리오가 되는지, 내부 API 가 밖으로 안 나가는지, 관리자의 검색 시험 · 대화 기록 · 통계가 실행 서비스까지 닿는지. 저장소마다의 테스트는 서비스 하나씩만 보므로(서비스 사이는 가짜 응답과 꺼내 둔 스냅샷으로 맞춤), 이 스크립트가 그 사이를 메웁니다. `scripts/smoke.sh prod` 는 이 컴퓨터에만 띄운 운영 구성과 읽기 전용 데모까지 봅니다.
 
 ## 서비스(개발용 구성)
 
