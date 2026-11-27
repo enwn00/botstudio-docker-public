@@ -74,8 +74,23 @@ said="$(json "[m for m in d['data']['messages'] if m['type']=='user'][0]['text']
 call GET "$ADMIN/api/v1/bots/$BOT/conversations/stats?days=1"
 [ "$code" = "200" ] && [ "$(json "d['data']['total'] >= 1")" = "True" ] && ok "최근 1일 대화 $(json "d['data']['total']")건 · 못 알아들은 말 $(json "len(d['data']['missed'])")가지" || bad "대화 통계를 읽지 못했습니다($code)"
 
+echo "5. 보안 헤더"
+# 응답 헤더 하나를 읽는다: header <주소> <이름>
+header() { curl -s -D - -o /dev/null --max-time 15 "$1" | tr -d '\r' | grep -i "^$2:" | head -1 | cut -d' ' -f2-; }
+for page in "$CHAT/$BOT" "$ADMIN/"; do
+  [ "$(header "$page" X-Frame-Options)" = "DENY" ] && [ "$(header "$page" X-Content-Type-Options)" = "nosniff" ] \
+    && ok "$page — 다른 사이트의 틀 안에 넣을 수 없고(X-Frame-Options), 내용 종류를 짐작하지 않음(nosniff)" || bad "$page 에 보안 헤더가 없습니다"
+  [ -z "$(header "$page" X-Powered-By)" ] && ok "$page — 무엇으로 만들었는지 알리지 않음" || bad "$page 가 X-Powered-By 를 내보냅니다"
+done
+[ "$(header "$CHAT/runtime/v1/bots" X-Content-Type-Options)" = "nosniff" ] && [ "$(header "$CHAT/runtime/v1/bots" Cache-Control)" = "no-store" ] && ok "대화 API 응답 — nosniff · 저장 금지" || bad "대화 API 응답에 nosniff · no-store 가 없습니다"
+[ "$(header "$ADMIN/api/v1/health" X-Content-Type-Options)" = "nosniff" ] && ok "설계 서비스 응답 — nosniff" || bad "설계 서비스 응답에 nosniff 가 없습니다"
+if [ "$mode" = "prod" ]; then
+  case "$(header "$CHAT/$BOT" Content-Security-Policy)" in *"default-src 'self'"*"frame-ancestors 'none'"*) ok "챗봇 페이지의 Content-Security-Policy(운영 빌드)" ;; *) bad "챗봇 페이지에 Content-Security-Policy 가 없습니다" ;; esac
+  case "$(header "$ADMIN/" Content-Security-Policy)" in *"default-src 'self'"*) ok "관리자 페이지의 Content-Security-Policy(운영 빌드)" ;; *) bad "관리자 페이지에 Content-Security-Policy 가 없습니다" ;; esac
+fi
+
 if [ -n "$DEMO" ]; then
-  echo "5. 읽기 전용 데모 관리자"
+  echo "6. 읽기 전용 데모 관리자"
   call GET "$DEMO/api/v1/bots"; [ "$code" = "200" ] && ok "봇 목록은 보임" || bad "데모 관리자에서 봇 목록이 보이지 않습니다($code)"
   call PATCH "$DEMO/api/v1/bots/$BOT" '{"name":"x"}'; [ "$code" = "403" ] && ok "바꾸는 요청은 거절(403)" || bad "데모 관리자가 바꾸는 요청을 거절하지 않습니다($code)"
   call GET "$DEMO/api/v1/bots/$BOT/conversations"; [ "$code" = "403" ] && ok "대화 기록은 보여 주지 않음(403)" || bad "데모 관리자에서 대화 기록이 보입니다($code)"
