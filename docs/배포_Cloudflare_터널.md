@@ -278,7 +278,8 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 |---|---|
 | `failed to create network botstudio-prod_app: all predefined address pools have been fully subnetted` | 이 컴퓨터에 Docker 네트워크가 너무 많아 새로 줄 주소 대역이 없는 것입니다(다른 프로젝트를 여럿 띄워 본 개발용 컴퓨터에서 납니다). `docker network ls` 로 보고, 쓰는 컨테이너가 없는 네트워크를 지웁니다(`docker network rm <이름>` — 그 프로젝트를 다시 띄우면 네트워크는 다시 만들어집니다). `docker network prune` 은 안 쓰는 것을 한꺼번에 지웁니다. 2026-11-27 에 실제로 났고 두 개를 지워 풀었습니다 |
 | 빌드가 `load metadata for docker.io/library/…` 에서 몇 분씩 멈춤 | 이 맥에서 여러 번 났고 까닭은 찾지 못했습니다(같은 때 레지스트리에 직접 요청하면 바로 답이 옵니다). 멈춘 빌드를 끊고 다시 실행하면 대개 넘어갑니다 |
-| 검사나 빌드가 `Killed` 로 끝남 | 메모리가 모자란 것입니다. 운영 구성과 개발용, 다른 프로젝트를 함께 띄운 채로 린트 · 빌드를 돌리면 납니다. `scripts/prod.sh stop` 으로 운영 구성을 잠깐 내리거나 Docker Desktop 의 할당을 늘립니다 |
+| 화면 이미지 빌드가 `Failed to fetch Noto Sans KR from Google Fonts` 로 실패 | 2026-11-27 에 실제로 났습니다(맥이 바쁠 때 빌드 도중 글꼴 내려받기가 끊김). 그 뒤 글꼴을 npm 꾸러미로 들여와 화면과 함께 묶도록 고쳤고, 빌드 단계는 바깥 연결 없이 돕니다(`RUN --network=none`). 지금 코드에서는 나지 않습니다 — 옛 커밋으로 빌드할 때만 납니다 |
+| 검사나 빌드가 `Killed` 로 끝남, 또는 명령 하나가 몇 분씩 걸림 | 메모리가 모자란 것입니다. 운영 구성과 개발용, 다른 프로젝트를 함께 띄운 채로 린트 · 빌드를 돌리면 납니다. 2026-11-27 에는 같은 맥에서 로컬 언어 모델(약 6GB)이 함께 돌면서 스왑을 다 써, 컨테이너 안의 명령이 수십 초씩 걸리고 DB 컨테이너가 죽었습니다(137). `scripts/prod.sh stop` 으로 운영 구성을 잠깐 내리거나 Docker Desktop 의 할당을 늘립니다 |
 | 관리자 화면의 「챗봇 페이지 열기」가 엉뚱한 주소로 감 | 그 주소는 관리자 이미지를 만들 때 굳습니다. `.env.prod` 의 `CHAT_PUBLIC_URL` 을 바꿨거나 공개용 ↔ 이 컴퓨터용을 오갔다면 `--build` 로 다시 만듭니다(`scripts/prod.sh up` 은 늘 `--build` 입니다) |
 | DB 비밀번호를 바꾼 뒤 설계 서비스가 뜨지 않음 | DB 비밀번호는 처음 띄울 때 볼륨에 정해집니다. `.env.prod` 만 바꾸면 접속이 끊깁니다 — 원래 값으로 되돌리거나, DB 안에서 비밀번호를 바꿉니다 |
 | 읽기 전용 데모 관리자가 429 를 냄 | 주소마다 1분 120번 제한에 닿은 것입니다. 1분 뒤 풀립니다(`DEMO_RATE_LIMIT_PER_MINUTE`) |
@@ -312,6 +313,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 | 기록 크기 | 컨테이너마다 10MB × 5개로 묶인 것을 확인(가장 많아도 컨테이너당 50MB) |
 | 백업 | 덤프를 빈 DB 에 넣어 봇 · 시나리오 · 지식 문서 수가 같은 것을 확인 |
 | 도우미 | `scripts/prod.sh` 의 status · usage · check · backup, 그리고 공개 명령이 확인 값 없이는 거절되는 것 |
+| 화면 이미지의 빌드가 바깥에 기대지 않는 것(2026-11-27) | 챗봇 운영 이미지를 만들 때 빌드 단계가 바깥 연결 없이 끝남. 띄운 화면의 CSS 에 글꼴 정의 124개 · Google 주소 0곳. 관리자 이미지는 GitHub 의 검사가 같은 방식으로 만듦 |
 | 터널 컨테이너에서 이 컴퓨터의 포트(2026-11-27) | `extra_hosts` 를 준 컨테이너에서 `host.docker.internal` · `gateway.docker.internal` 이 `192.0.2.1`(없는 주소)로 풀림. 주지 않으면 `192.168.65.254`(이 컴퓨터)로 풀림 |
 | 읽기 전용 데모 관리자(2026-11-27) | 열한 개 서비스가 모두 뜨고 `check` 가 모두 통과. 봇 목록 200, 바꾸는 요청 403, 미리보기 대화 시작 201. 같은 주소로 130번 → 120번 성공 · 10번 429(`Retry-After`), 다른 주소는 따로 셈, 진짜 관리자는 제한 없음. 화면 위의 「읽기 전용 데모」 표시와, 새 봇 만들기를 눌렀을 때 그 자리에 나오는 거절 문구 |
 | 임시 주소로 터널 경로(2026-11-27) | `cloudflared` 를 `edge` 네트워크에 붙여 챗봇 페이지만 연결. 밖에서 `/b1` 200(HTTPS), 대화 시작 201, `/runtime/internal/bots` 404, `/api/v1/bots` 404. 실행 서비스가 방문자의 실제 주소를 봄 — 호출 제한이 방문자마다 따로 세어짐. 확인 뒤 바로 내림 |
