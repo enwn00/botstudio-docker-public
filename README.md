@@ -27,7 +27,7 @@ flowchart LR
 
 - 화면은 자기 서비스만 부릅니다. 관리자 페이지는 설계 서비스를, 챗봇 페이지는 대화 실행 서비스를 부릅니다.
 - 설계 서비스는 「무엇을 내보낼지」(저장 · 검사 · 공개)를, 대화 실행 서비스는 「고객과 어떻게 대화할지」를 맡습니다. 둘은 릴리스로만 이어지고 서로의 DB 를 읽지 않습니다.
-- 데모 주소: 없음 — 인터넷 공개는 보류 중입니다. 지금은 내 컴퓨터에서만 띄웁니다.
+- 데모 주소: 아직 없음 — 공개 준비 중입니다(2026-11-27 에 임시 주소로 터널 경로만 확인). 지금은 내 컴퓨터에서만 띄웁니다.
 
 ## 폴더 놓는 법
 
@@ -77,14 +77,16 @@ docker compose down -v             # 컨테이너와 DB · node_modules 볼륨�
 
 ```bash
 cp .env.prod.example .env.prod     # 값 채우기는 docs/배포_Cloudflare_터널.md 4-2
-scripts/prod.sh up                 # 터널 없이 이 컴퓨터에서만: 챗봇 localhost:13300/b1 · 관리자 localhost:13200
+scripts/prod.sh up                 # 터널 없이 이 컴퓨터에서만: 챗봇 localhost:13300/b1 · 관리자 localhost:13200 · 읽기 전용 데모 관리자 localhost:13201
 scripts/prod.sh check              # 환경 값 · 여는 포트 · 상태 · 내부 API 가 밖으로 안 나가는지 점검
 scripts/prod.sh usage              # 오늘 쓴 언어 모델 호출 수와 상한
 scripts/prod.sh backup             # 두 DB 를 backups/ 에 덤프
 scripts/prod.sh stop
 ```
 
-Cloudflare Tunnel 로 인터넷에 내놓는 순서도 문서에 있지만 **보류 중**입니다(`scripts/prod.sh public-up` 은 거절합니다). 자세한 것은 [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md).
+읽기 전용 데모 관리자는 다른 사람에게 관리자 화면을 보여 줄 때 쓰는 것입니다. 둘러보기와 테스트 대화만 되고, 저장 · 공개 · 삭제는 서버가 403 으로 거절합니다.
+
+Cloudflare Tunnel 로 인터넷에 내놓는 순서는 [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md) 에 있습니다. 임시 주소로 터널 경로까지는 확인했고, 고정 주소는 도메인을 준비한 뒤입니다(`scripts/prod.sh public-up` 은 확인 값 없이는 거절합니다).
 
 ## 확인 명령
 
@@ -120,7 +122,7 @@ scripts/check-shared-code.sh                           # 엔진 사본 · 두 �
 
 - [docs/프로젝트_안내.md](docs/프로젝트_안내.md) — **먼저 읽을 것.** 프로젝트 전체를 한 문서로
 - [docs/백엔드_구조_점검.md](docs/백엔드_구조_점검.md) — 백엔드 두 서비스 점검: MSA 전환 범위, 테스트, 모듈화, 클린 코드, DB 조회, 구성 · 의존성 주입, 고도화 목록
-- [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md) — 켜 둔 내 컴퓨터에서 Docker + Cloudflare Tunnel 로 공개하기. **공개는 보류(사용자 지시로 비공개 유지)** — 지금은 터널 없이 내 컴퓨터에서만 띄운다(운영용 구성 `docker-compose.prod.yml`)
+- [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md) — 켜 둔 내 컴퓨터에서 Docker + Cloudflare Tunnel 로 공개하기(운영용 구성 `docker-compose.prod.yml`). 읽기 전용 데모 관리자, 비용 상한, 문제 해결, 확인한 것과 못 한 것. **공개 준비 중** — 지금은 터널 없이 내 컴퓨터에서만 띄운다
 - [docs/설계_프로젝트_분리.md](docs/설계_프로젝트_분리.md) — 왜 저장소를 나눴는지, API 경계, 다음 순서
 - [docs/설계_MSA_전환.md](docs/설계_MSA_전환.md) — 대화 실행 서비스를 따로 떼는 설계: 서비스 경계, 공개 스냅샷 · 대화 API · 이벤트 계약, 옮기는 순서
 - `docs/작업_현황_v1.md`, `docs/README_v1_한폴더_시절.md` — 한 폴더였을 때의 기록
