@@ -186,15 +186,21 @@ services:
       TRUST_PROXY_HOPS: "1"
       # 이 시간 동안 입력이 없던 대화 세션을 지운다. 0 이면 지우지 않는다(대화 기록 서비스가 없어 지운 대화는 다시 볼 수 없다)
       SESSION_IDLE_HOURS: ${SESSION_IDLE_HOURS:-0}
-      # 지식 검색과 답 생성. 키가 있으면 진짜(Voyage 임베딩 · Claude 답), 없으면 가짜(해시 벡터 · 조각 옮기기)로 돈다 — /health 의 knowledge 로 확인.
+      # 지식 검색과 답 생성. 키가 있으면 바깥 모델(Voyage 임베딩 · Claude 답), 없으면 키 없는 모드(낱말로 찾고 조각을 그대로 옮김)로 돈다 — /health 의 knowledge 로 확인.
       # 키는 이 폴더의 .env 에 직접 넣는다(.env 는 저장소에 올리지 않는다). 넣은 뒤: docker compose up -d runtime
-      # 실제 키를 넣어 바깥(Anthropic · Voyage)으로 보내는 것은 보류(사용자 지시로 비공개 유지) — 지금은 키 없이 가짜로 쓴다
+      # 실제 키를 넣어 바깥(Anthropic · Voyage)으로 보내는 것은 보류(사용자 지시로 비공개 유지) — 지금은 키 없이 쓴다
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
       LLM_EFFORT: ${LLM_EFFORT:-low}
       LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-20000}
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-voyage-4}
+      # 임베딩을 어디서 할지. 비우면 키에 따라 정한다(VOYAGE_API_KEY 가 있으면 voyage, 없으면 keyword — 임베딩 없이 낱말로만).
+      # ollama 로 두면 이 컴퓨터의 Ollama(OLLAMA_URL, 기본 모델 bge-m3)로 뜻까지 찾는다 — 문서와 고객의 말이 바깥으로 나가지 않는다.
+      #   먼저 이 컴퓨터에서: ollama pull bge-m3 · ollama serve   그다음: EMBEDDING_PROVIDER=ollama 를 .env 에 넣고 docker compose up -d runtime
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      # 비우면 제공자의 기본 모델(voyage-4 · bge-m3)
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
       # 근거가 약하다고 보는 기준(코사인 유사도, 0~1). 비우면 임베딩 모델의 기본값(평가로 맞춘다)
       KNOWLEDGE_MIN_SCORE: ${KNOWLEDGE_MIN_SCORE:-}
