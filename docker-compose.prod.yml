@@ -13,9 +13,9 @@
 #   - docker.sock 을 넘기지 않고 privileged 를 쓰지 않는다. 컨테이너는 권한을 더 얻지 못한다(no-new-privileges).
 #
 # 네트워크 — 닿을 수 있는 범위를 나눈다
-#   edge          cloudflared · chat · admin              터널이 닿는 곳
-#   app           chat · admin · api-web · api · api-scheduler · runtime   서비스끼리(밖으로 나가는 호출 가능: 언어 모델 · 임베딩)
-#   design-data   mysql · api · api-scheduler             설계 서비스의 DB — 인터넷으로 나가지 못한다
+#   edge          cloudflared · chat · admin · admin-demo  터널이 닿는 곳
+#   app           chat · admin · api-web · api · api-scheduler · runtime (+ 읽기 전용 데모 셋)   서비스끼리(밖으로 나가는 호출 가능: 언어 모델 · 임베딩)
+#   design-data   mysql · api · api-scheduler · api-demo  설계 서비스의 DB — 인터넷으로 나가지 못한다
 #   runtime-data  runtime-db · runtime                    실행 서비스의 DB — 인터넷으로 나가지 못한다
 #   실행 서비스는 설계 서비스의 DB 에, 설계 서비스는 실행 서비스의 DB 에 닿을 길이 없다.
 
@@ -156,6 +156,59 @@ services:
       runtime:
         condition: service_healthy
 
+  # ── 읽기 전용 데모 — 다른 사람에게 관리자 화면을 보여 줄 때 쓰는 세 개(프로필 demo) ──
+  # 같은 DB 를 보는 설계 서비스를 하나 더 띄워 DEMO_READ_ONLY 를 켠다. 보기와 미리보기 대화만 되고, 바꾸는 요청은 서버가 403 으로 거절한다.
+  # 진짜 관리자(admin)는 그대로 쓰고 바꿀 수 있다. 이쪽은 DB 를 바꾸는 시작 준비(마이그레이션 등)도 하지 않는다.
+  api-demo:
+    <<: *common
+    image: botstudio-api:prod
+    environment:
+      <<: *api-environment
+      DEMO_READ_ONLY: "true"
+      # 로그인 없이 열어 두는 곳이라 주소마다 1분에 받는 요청 수를 제한한다
+      DEMO_RATE_LIMIT_PER_MINUTE: ${DEMO_RATE_LIMIT_PER_MINUTE:-120}
+      # 호출 수를 세는 곳도 DB 가 아니라 컨테이너 안의 파일로 둔다 — 이 인스턴스는 DB 에 아무것도 쓰지 않는다
+      CACHE_STORE: file
+      # 말로 만들기는 읽기 전용에서 막히므로 키를 넘기지 않는다
+      ANTHROPIC_API_KEY: ""
+    networks: [app, design-data]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/backend-ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 100
+      start_period: 10s
+    profiles: ["demo"]
+
+  api-web-demo:
+    <<: *common
+    image: botstudio-api-web:prod
+    environment:
+      PHP_UPSTREAM: api-demo:9000
+    networks: [app]
+    depends_on:
+      api-demo:
+        condition: service_healthy
+    profiles: ["demo"]
+
+  # 읽기 전용 관리자 페이지. 주소는 빌드할 때 굳으므로 진짜 관리자와 이미지를 따로 만든다(넘길 곳이 api-web-demo)
+  admin-demo:
+    <<: *common
+    build:
+      context: ../botstudio-admin
+      dockerfile: docker/Dockerfile.prod
+      args:
+        API_INTERNAL_URL: http://api-web-demo
+        NEXT_PUBLIC_CHAT_URL: ${CHAT_PUBLIC_URL:?CHAT_PUBLIC_URL 을 .env.prod 에 넣어 주세요}
+    image: botstudio-admin:prod-demo
+    networks: [edge, app]
+    depends_on:
+      - api-web-demo
+    profiles: ["demo"]
+
   runtime-db:
     <<: *common
     image: mysql:26.10.0
@@ -223,7 +276,8 @@ services:
         condition: service_healthy
 
   # 밖과 이어지는 유일한 문. 공유기 포트를 열지 않고 Cloudflare 쪽으로 나가는 연결만 만든다.
-  # 어느 주소를 어느 서비스로 보낼지는 Cloudflare 의 터널 설정(공개 호스트 이름)에서 정한다: 챗봇 주소 → http://chat:3000 , 관리자 주소 → http://admin:3000
+  # 어느 주소를 어느 서비스로 보낼지는 Cloudflare 의 터널 설정(공개 호스트 이름)에서 정한다: 챗봇 주소 → http://chat:3000 , 관리자 주소 → http://admin:3000 ,
+  # 읽기 전용 데모 주소 → http://admin-demo:3000 (프로필 demo 를 함께 띄웠을 때)
   # 터널은 이 프로젝트만 쓰는 것을 따로 만든다 — 같은 PC 에 다른 프로젝트가 있어도 서로의 컨테이너에 닿지 않는다
   cloudflared:
     <<: *common

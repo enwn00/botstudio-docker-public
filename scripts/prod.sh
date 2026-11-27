@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 운영용 구성(docker-compose.prod.yml)을 다루는 줄임 명령. 개발용(docker-compose.yml)과 헷갈리지 않게 여기로만 다룬다.
 #
-#   scripts/prod.sh up            터널 없이 내 컴퓨터에서만 띄운다(이미지도 만든다) → 127.0.0.1:13300(챗봇) · 13200(관리자)
+#   scripts/prod.sh up            터널 없이 내 컴퓨터에서만 띄운다(이미지도 만든다) → 127.0.0.1:13300(챗봇) · 13200(관리자) · 13201(읽기 전용 데모 관리자)
 #   scripts/prod.sh stop          내린다(데이터는 남는다)
 #   scripts/prod.sh status        컨테이너 상태
 #   scripts/prod.sh logs [서비스] 기록을 따라 본다
@@ -20,7 +20,8 @@ PUBLIC_FILES=(-f docker-compose.prod.yml)
 
 die() { echo "prod.sh: $*" >&2; exit 1; }
 need_env() { [ -f "$ENV_FILE" ] || die "$ENV_FILE 이 없습니다. .env.prod.example 을 복사해 값을 채우세요(docs/배포_Cloudflare_터널.md 4-2)."; }
-compose() { docker compose "${LOCAL_FILES[@]}" --env-file "$ENV_FILE" "$@"; }
+# 읽기 전용 데모 관리자(프로필 demo)까지 함께 다룬다
+compose() { docker compose "${LOCAL_FILES[@]}" --env-file "$ENV_FILE" --profile demo "$@"; }
 # 환경 값 파일에서 값 하나를 읽는다(따옴표는 벗긴다). 없으면 빈 값
 env_value() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -1 | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"; }
 running() { [ -n "$(compose ps -q "$1" 2>/dev/null)" ]; }
@@ -32,13 +33,13 @@ case "$cmd" in
   up)
     need_env
     compose up -d --build "$@"
-    echo "챗봇 http://localhost:${PROD_LOCAL_CHAT_PORT:-13300}/b1 · 관리자 http://localhost:${PROD_LOCAL_ADMIN_PORT:-13200} (이 컴퓨터에서만 열립니다)"
+    echo "챗봇 http://localhost:${PROD_LOCAL_CHAT_PORT:-13300}/b1 · 관리자 http://localhost:${PROD_LOCAL_ADMIN_PORT:-13200} · 읽기 전용 데모 관리자 http://localhost:${PROD_LOCAL_DEMO_PORT:-13201} (이 컴퓨터에서만 열립니다)"
     ;;
 
   stop)
     need_env
     # 터널이 떠 있었다면 그것도 함께 내린다
-    docker compose "${LOCAL_FILES[@]}" --env-file "$ENV_FILE" --profile tunnel stop "$@"
+    docker compose "${LOCAL_FILES[@]}" --env-file "$ENV_FILE" --profile demo --profile tunnel stop "$@"
     ;;
 
   status)
@@ -92,7 +93,7 @@ case "$cmd" in
     fi
 
     echo "3. 상태"
-    for service in mysql runtime-db api api-scheduler api-web runtime admin chat; do
+    for service in mysql runtime-db api api-scheduler api-web runtime admin chat api-demo api-web-demo admin-demo; do
       state="$(compose ps -a --format '{{.State}} {{.Health}}' "$service" 2>/dev/null | head -1)"
       case "$state" in
         "running healthy"|"running "|"running") ok "$service ($state)" ;;
@@ -108,6 +109,10 @@ case "$cmd" in
     [ "$(code "http://localhost:$chat_port/runtime/v1/bots")" = "200" ] && ok "대화 API 가 챗봇 주소로 닿음" || bad "대화 API 가 닿지 않습니다"
     [ "$(code "http://localhost:$chat_port/runtime/internal/bots")" = "404" ] && ok "내부 API 는 챗봇 주소로 닿지 않음(404)" || bad "내부 API 가 챗봇 주소로 닿습니다"
     [ "$(code "http://localhost:$admin_port/api/v1/health")" = "200" ] && ok "관리자 페이지에서 설계 서비스가 닿음" || bad "설계 서비스가 닿지 않습니다"
+    demo_port="${PROD_LOCAL_DEMO_PORT:-13201}"
+    [ "$(code "http://localhost:$demo_port/api/v1/bots")" = "200" ] && ok "읽기 전용 데모 관리자에서 봇 목록이 보임" || bad "읽기 전용 데모 관리자가 닿지 않습니다"
+    write_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X PATCH -H 'Content-Type: application/json' -d '{"name":"x"}' "http://localhost:$demo_port/api/v1/bots/b1" || true)"
+    [ "$write_code" = "403" ] && ok "읽기 전용 데모 관리자는 바꾸는 요청을 거절함(403)" || bad "읽기 전용 데모 관리자가 바꾸는 요청을 거절하지 않습니다($write_code)"
     reset_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST "http://localhost:$admin_port/api/v1/demo/reset" || true)"
     [ "$reset_code" = "403" ] && ok "처음 데이터로 되돌리기는 막혀 있음(403)" || bad "처음 데이터로 되돌리기가 막혀 있지 않습니다($reset_code)"
 
@@ -136,7 +141,7 @@ case "$cmd" in
     # 공개는 보류(사용자 지시로 비공개 유지). 실수로 치지 않게 한 번 더 막는다
     [ "${BOTSTUDIO_ALLOW_PUBLIC:-}" = "yes" ] || die "공개는 보류 중입니다. 정말 인터넷에 내놓으려면 BOTSTUDIO_ALLOW_PUBLIC=yes 를 주고 다시 실행하세요(docs/배포_Cloudflare_터널.md 4-4 · 4-5)."
     [ -n "$(env_value TUNNEL_TOKEN)" ] || die "TUNNEL_TOKEN 이 비어 있습니다."
-    docker compose "${PUBLIC_FILES[@]}" --env-file "$ENV_FILE" --profile tunnel up -d --build "$@"
+    docker compose "${PUBLIC_FILES[@]}" --env-file "$ENV_FILE" --profile demo --profile tunnel up -d --build "$@"
     echo "터널을 띄웠습니다. 지금부터 인터넷에서 들어올 수 있습니다."
     ;;
 
