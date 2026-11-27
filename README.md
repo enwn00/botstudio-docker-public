@@ -21,7 +21,7 @@
 | 검색 품질을 재고 지킴 | 평가 질문 45개 + 규칙을 만들기 전에 따로 적어 둔 40개. 키 없는 모드는 남겨 둔 40개에서 맞는 근거로 답함 90% · 틀린 답 6.7%. 이 수치가 떨어지면 테스트가 실패합니다 | [docs/평가_RAG_2026-11-19.md](docs/평가_RAG_2026-11-19.md) |
 | 운영에서 보는 것 | 대화 기록(지나간 길 · 결과), 최근 대화 통계, 못 알아들은 말 → 인텐트 예시로 넣기 | 관리자 「대화 기록」 · 대시보드 |
 | 켜 두고 쓰는 구성 | 포트를 열지 않는 운영 구성, 네트워크 나눔, 비용 상한, 읽기 전용 데모 관리자, 터널 보강 | [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md) |
-| 검사 | 설계 서비스 테스트 158개 · 대화 실행 서비스 167개, 타입 검사 · 린트, 운영 이미지 만들기를 저장소마다 GitHub 에서 돌립니다. 서비스 사이는 `scripts/smoke.sh` 로 봅니다 | [docs/QA_보고서_2026-11-18.md](docs/QA_보고서_2026-11-18.md) · [docs/백엔드_구조_점검.md](docs/백엔드_구조_점검.md) |
+| 검사 | 설계 서비스 테스트 158개 · 대화 실행 서비스 167개 · 관리자 페이지 20개(화면 없는 로직), 타입 검사 · 린트, 운영 이미지 만들기를 저장소마다 GitHub 에서 돌립니다. 서비스 사이는 `scripts/smoke.sh` 로 봅니다 | [docs/QA_보고서_2026-11-18.md](docs/QA_보고서_2026-11-18.md) · [docs/백엔드_구조_점검.md](docs/백엔드_구조_점검.md) |
 
 아직 흉내인 것(API 도구의 실제 연동, 문자 인증)과 해 보지 못한 것(실제 언어 모델로 만든 답, 고정 주소 공개)은 [docs/프로젝트_안내.md](docs/프로젝트_안내.md) 9장에 그대로 적어 두었습니다.
 
@@ -108,6 +108,7 @@ docker compose exec api php artisan test --compact     # 서버 테스트
 docker compose exec api vendor/bin/pint --format agent # PHP 코드 모양
 docker compose exec admin npm run typecheck            # 관리자 페이지 타입 검사
 docker compose exec admin npm run lint
+docker compose exec admin npm test                     # 관리자 페이지의 화면 없는 로직 테스트
 docker compose exec chat npm run typecheck             # 챗봇 페이지 타입 검사
 docker compose exec chat npm run lint
 docker compose exec runtime npm test                   # 대화 실행 서비스 테스트
