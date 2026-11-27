@@ -9,3 +9,7 @@ services:
   chat:
     ports:
       - "127.0.0.1:${PROD_LOCAL_CHAT_PORT:-13300}:3000"
+  # 읽기 전용 데모 관리자(프로필 demo 를 함께 띄웠을 때만 뜬다)
+  admin-demo:
+    ports:
+      - "127.0.0.1:${PROD_LOCAL_DEMO_PORT:-13201}:3000"
