@@ -58,6 +58,8 @@ x-api-environment: &api-environment
   # 말로 만들기(관리자 도구)에 쓰는 언어 모델. 없으면 그 기능만 쓸 수 없다고 알린다
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+  # 설계 서비스가 봇마다 남길 릴리스 수 — 전달이 끝난 옛 것은 스케줄러가 하루에 한 번 지운다(releases:prune)
+  RELEASE_KEEP: ${DESIGN_RELEASE_KEEP:-20}
 
 services:
   mysql:
@@ -253,6 +255,8 @@ services:
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       # 이 시간 동안 입력이 없던 대화 세션을 지운다. 공개 데모에서는 남의 대화를 오래 두지 않는다
       SESSION_IDLE_HOURS: ${SESSION_IDLE_HOURS:-24}
+      # 봇마다 남길 릴리스 수. 새 릴리스를 받을 때 그보다 오래된 것과 안 쓰는 벡터를 지운다(하던 대화가 묶인 릴리스는 남긴다)
+      RELEASE_KEEP: ${RELEASE_KEEP:-5}
       # 지식 검색과 답 생성. 키가 있으면 바깥 모델(Voyage 임베딩 · Claude 답), 없으면 키 없는 모드(낱말로 찾고 조각을 그대로 옮김)로 돈다 — /health 의 knowledge 로 확인
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
