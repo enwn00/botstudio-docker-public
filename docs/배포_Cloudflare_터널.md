@@ -171,7 +171,7 @@ scripts/prod.sh stop
 | `bot-admin.<내 도메인>` | `http://admin:3000` |
 | `bot-demo.<내 도메인>` (선택) | `http://admin-demo:3000` |
 
-`api-web` · `api-web-demo` · `runtime` · DB 에는 호스트 이름을 만들지 않습니다. `bot-demo` 는 Access 로 막지 않아도 바꿀 수 없지만, `bot-admin` 과 헷갈려 `http://admin:3000` 을 Access 없이 잇지 않도록 서비스 칸을 한 번 더 봅니다.
+`api-web` · `api-web-demo` · `runtime` · DB 에는 호스트 이름을 만들지 않습니다. 서비스 칸에는 `http://chat:3000` 같은 **컨테이너 이름**만 씁니다 — `host.docker.internal` 처럼 이 컴퓨터를 가리키는 이름은 쓰지 않습니다(Docker Desktop 에서는 그 이름으로 컨테이너가 맥의 127.0.0.1 포트에 닿습니다). 실수로 써도 닿지 않게, 터널 컨테이너에서는 그 이름들이 없는 주소로 풀리게 해 두었습니다(`docker-compose.prod.yml` 의 `extra_hosts`). `bot-demo` 는 Access 로 막지 않아도 바꿀 수 없지만, `bot-admin` 과 헷갈려 `http://admin:3000` 을 Access 없이 잇지 않도록 서비스 칸을 한 번 더 봅니다.
 
 ### 4-5. 공개
 
@@ -312,6 +312,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 | 기록 크기 | 컨테이너마다 10MB × 5개로 묶인 것을 확인(가장 많아도 컨테이너당 50MB) |
 | 백업 | 덤프를 빈 DB 에 넣어 봇 · 시나리오 · 지식 문서 수가 같은 것을 확인 |
 | 도우미 | `scripts/prod.sh` 의 status · usage · check · backup, 그리고 공개 명령이 확인 값 없이는 거절되는 것 |
+| 터널 컨테이너에서 이 컴퓨터의 포트(2026-11-27) | `extra_hosts` 를 준 컨테이너에서 `host.docker.internal` · `gateway.docker.internal` 이 `192.0.2.1`(없는 주소)로 풀림. 주지 않으면 `192.168.65.254`(이 컴퓨터)로 풀림 |
 | 읽기 전용 데모 관리자(2026-11-27) | 열한 개 서비스가 모두 뜨고 `check` 가 모두 통과. 봇 목록 200, 바꾸는 요청 403, 미리보기 대화 시작 201. 같은 주소로 130번 → 120번 성공 · 10번 429(`Retry-After`), 다른 주소는 따로 셈, 진짜 관리자는 제한 없음. 화면 위의 「읽기 전용 데모」 표시와, 새 봇 만들기를 눌렀을 때 그 자리에 나오는 거절 문구 |
 | 임시 주소로 터널 경로(2026-11-27) | `cloudflared` 를 `edge` 네트워크에 붙여 챗봇 페이지만 연결. 밖에서 `/b1` 200(HTTPS), 대화 시작 201, `/runtime/internal/bots` 404, `/api/v1/bots` 404. 실행 서비스가 방문자의 실제 주소를 봄 — 호출 제한이 방문자마다 따로 세어짐. 확인 뒤 바로 내림 |
 

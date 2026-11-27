@@ -19,6 +19,7 @@
 #   design-data   mysql · api · api-scheduler · api-demo  설계 서비스의 DB — 인터넷으로 나가지 못한다
 #   runtime-data  runtime-db · runtime                    실행 서비스의 DB — 인터넷으로 나가지 못한다
 #   실행 서비스는 설계 서비스의 DB 에, 설계 서비스는 실행 서비스의 DB 에 닿을 길이 없다.
+#   서비스 이름 chat · admin · admin-demo 와 네트워크 이름 edge(botstudio-prod_edge)는 바꾸지 않는다 — 바깥에 따로 둔 터널 구성이 이 이름으로 붙는다.
 
 name: botstudio-prod
 
@@ -295,6 +296,16 @@ services:
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     networks: [edge]
+    # Docker Desktop 에서는 컨테이너가 host.docker.internal 같은 이름으로 이 컴퓨터의 127.0.0.1 포트에 닿는다.
+    # Cloudflare 화면에서 공개 주소를 그런 이름으로 잘못 이으면(예: http://host.docker.internal:13200) Access 없는 관리자가 나갈 수 있으므로,
+    # 터널 컨테이너에서는 그 이름들이 어디에도 없는 주소(192.0.2.1, 문서용 대역)로 풀리게 한다. 터널이 닿을 곳은 edge 네트워크의 화면뿐이다.
+    extra_hosts:
+      - "host.docker.internal:192.0.2.1"
+      - "gateway.docker.internal:192.0.2.1"
+      - "docker.for.mac.localhost:192.0.2.1"
+      - "docker.for.mac.host.internal:192.0.2.1"
+      - "docker.for.mac.gateway.internal:192.0.2.1"
+      - "kubernetes.docker.internal:192.0.2.1"
     depends_on:
       - chat
       - admin
