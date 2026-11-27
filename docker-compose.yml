@@ -19,6 +19,10 @@ name: botstudio
 
 # 설계 서비스(api)와 그 스케줄러(api-scheduler)가 함께 쓰는 환경 값
 x-api-environment: &api-environment
+  # 말로 만들기(관리자 도구)에 쓰는 언어 모델. 키는 이 폴더의 .env 에 직접 넣는다. 없으면 그 기능만 쓸 수 없다고 알린다
+  # 실제 키를 넣어 바깥으로 보내는 것은 보류(사용자 지시로 비공개 유지)
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
   APP_ENV: local
   APP_DEBUG: "true"
   APP_URL: http://localhost:${API_PORT:-8200}
@@ -182,6 +186,25 @@ services:
       TRUST_PROXY_HOPS: "1"
       # 이 시간 동안 입력이 없던 대화 세션을 지운다. 0 이면 지우지 않는다(대화 기록 서비스가 없어 지운 대화는 다시 볼 수 없다)
       SESSION_IDLE_HOURS: ${SESSION_IDLE_HOURS:-0}
+      # 지식 검색과 답 생성. 키가 있으면 진짜(Voyage 임베딩 · Claude 답), 없으면 가짜(해시 벡터 · 조각 옮기기)로 돈다 — /health 의 knowledge 로 확인.
+      # 키는 이 폴더의 .env 에 직접 넣는다(.env 는 저장소에 올리지 않는다). 넣은 뒤: docker compose up -d runtime
+      # 실제 키를 넣어 바깥(Anthropic · Voyage)으로 보내는 것은 보류(사용자 지시로 비공개 유지) — 지금은 키 없이 가짜로 쓴다
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      LLM_EFFORT: ${LLM_EFFORT:-low}
+      LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-20000}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-voyage-4}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
+      # 근거가 약하다고 보는 기준(코사인 유사도, 0~1). 비우면 임베딩 모델의 기본값(평가로 맞춘다)
+      KNOWLEDGE_MIN_SCORE: ${KNOWLEDGE_MIN_SCORE:-}
+      # 비용 상한 — 언어 모델(답 · 인텐트 보조 · 다시 쓰기) 하루 · 대화당 호출 수, 고객 말 임베딩 하루 호출 수. 0 이면 제한 없음. 하루는 USAGE_TIMEZONE 기준
+      LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-300}
+      LLM_SESSION_LIMIT: ${LLM_SESSION_LIMIT:-20}
+      EMBEDDING_DAILY_LIMIT: ${EMBEDDING_DAILY_LIMIT:-3000}
+      USAGE_TIMEZONE: ${USAGE_TIMEZONE:-Asia/Seoul}
+      # 챗봇 화면 위에 띄우는 안내(공개 데모용). 비우면 띄우지 않는다
+      DEMO_NOTICE: ${DEMO_NOTICE:-}
     ports:
       - "127.0.0.1:${RUNTIME_PORT:-8300}:3000"
     volumes:
