@@ -297,6 +297,8 @@ services:
       FETCH_PRIVATE_HOSTS: ${FETCH_PRIVATE_HOSTS:-}
       # 이미지 대신 받기(/v1/media)를 고객 주소마다 1분에 몇 번까지(대화 API 와 따로 센다). 목록 하나에 이미지가 20장일 수 있다
       MEDIA_RATE_LIMIT_PER_MINUTE: ${MEDIA_RATE_LIMIT_PER_MINUTE:-300}
+      # 웹 콘텐츠가 주소로 가져올 수 있는 호스트(쉼표로 여럿). 비우면 공인 주소 어디든 — 바깥 사이트를 정해 둔 곳으로 좁히고 싶을 때 넣는다
+      WEB_ALLOWED_HOSTS: ${WEB_ALLOWED_HOSTS:-}
     networks: [app, runtime-data]
     depends_on:
       runtime-db:

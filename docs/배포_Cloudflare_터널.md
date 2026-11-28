@@ -77,6 +77,7 @@ flowchart LR
 - HTTPS 강제(HSTS)는 여기서 붙이지 않습니다 — HTTPS 는 Cloudflare 가 붙이므로 Cloudflare 쪽 설정에서 켭니다.
 - `scripts/smoke.sh` 가 이 헤더들이 실제로 나가는지 봅니다.
 - **바깥 이미지(목록 · 웹 콘텐츠)** 는 CSP 를 넓히지 않고 대화 실행 서비스가 대신 받아 같은 출처(`/runtime/v1/media`)로 내줍니다. 그래서 `img-src 'self' data:` 그대로입니다. 실행 서비스가 서명한 주소만 받고(아무 주소나 대신 받아 주지 않음), png · jpeg · gif · webp · avif 만, 5초 · 3MB, 사설 주소는 가지 않습니다(`FETCH_PRIVATE_HOSTS` 를 비워 둠). 관리자 화면은 이 경로 하나만 실행 서비스로 넘깁니다(빌드 인자 `RUNTIME_INTERNAL_URL`) — 관리자 화면이 실행 서비스에 닿는 유일한 길입니다.
+- **웹 콘텐츠의 유튜브 영상** 은 섬네일(대신 받기)을 누른 뒤에만 쿠키 없는 재생기를 띄웁니다. 그래서 두 화면의 CSP 에 `frame-src https://www.youtube-nocookie.com` 하나만 더했습니다. 페이지 본문은 실행 서비스가 노드를 실행할 때 가져와 정리한 나무로만 내보내고(원문 HTML 은 화면에 가지 않음), 가져오기는 연결 3초 · 전체 8초 · 2MB · HTML(또는 이미지)만입니다.
 - 서명 열쇠는 `INTERNAL_SECRET` 에서 갈라 씁니다. 내부 비밀을 바꾸면 이미 열려 있던 화면의 이미지만 깨지고, 다시 불러오면 새 열쇠로 서명됩니다.
 
 ### 읽기 전용 데모 관리자
@@ -268,6 +269,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 | `DEMO_RATE_LIMIT_PER_MINUTE` | 120 | 읽기 전용 데모 관리자가 주소마다 1분에 받는 요청 수. 넘으면 429. 0 이면 제한하지 않습니다 |
 | `MEDIA_RATE_LIMIT_PER_MINUTE` | 300 | 이미지 대신 받기를 고객 주소마다 1분에 받는 횟수(대화 API 와 따로 셈). 넘으면 429 |
 | `FETCH_PRIVATE_HOSTS` | 비움 | 서버가 사설 · 내부 주소로 가도 되는 호스트. 운영에서는 비워 둡니다(개발용 구성만 이 컴퓨터의 목업을 엽니다) |
+| `WEB_ALLOWED_HOSTS` | 비움 | 웹 콘텐츠 노드가 주소로 가져올 수 있는 호스트. 비우면 공인 주소 어디든(관리자가 노드에 정한 주소) — 가져올 사이트를 정해 둔 곳으로 좁히고 싶을 때만 넣습니다 |
 
 상한에 닿아도 시나리오 · 간편 답변 · 상담사 연결은 그대로 됩니다. 오늘 쓴 양은 `scripts/prod.sh usage` 로 봅니다.
 
