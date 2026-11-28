@@ -37,6 +37,7 @@ flowchart LR
     T --> ADMIN[admin<br/>관리자 페이지]
     CHAT --> RT[runtime<br/>대화 실행 서비스]
     ADMIN --> WEB[api-web] --> API[api<br/>설계 서비스]
+    ADMIN -. 이미지 대신 받기만 .-> RT
     T -.-> DEMO[admin-demo<br/>읽기 전용 관리자]
     DEMO --> WEBD[api-web-demo] --> APID[api-demo<br/>읽기 전용 설계 서비스]
     APID --> DB1
@@ -75,6 +76,8 @@ flowchart LR
 - CSP 는 인라인 스크립트를 허용합니다(`'unsafe-inline'`). Next 가 화면을 채우는 데 쓰기 때문이고, 요청마다 nonce 를 붙이는 더 엄한 방식은 넣지 않았습니다. 바깥 스크립트를 불러오는 것과 바깥으로 요청을 보내는 것은 막힙니다.
 - HTTPS 강제(HSTS)는 여기서 붙이지 않습니다 — HTTPS 는 Cloudflare 가 붙이므로 Cloudflare 쪽 설정에서 켭니다.
 - `scripts/smoke.sh` 가 이 헤더들이 실제로 나가는지 봅니다.
+- **바깥 이미지(목록 · 웹 콘텐츠)** 는 CSP 를 넓히지 않고 대화 실행 서비스가 대신 받아 같은 출처(`/runtime/v1/media`)로 내줍니다. 그래서 `img-src 'self' data:` 그대로입니다. 실행 서비스가 서명한 주소만 받고(아무 주소나 대신 받아 주지 않음), png · jpeg · gif · webp · avif 만, 5초 · 3MB, 사설 주소는 가지 않습니다(`FETCH_PRIVATE_HOSTS` 를 비워 둠). 관리자 화면은 이 경로 하나만 실행 서비스로 넘깁니다(빌드 인자 `RUNTIME_INTERNAL_URL`) — 관리자 화면이 실행 서비스에 닿는 유일한 길입니다.
+- 서명 열쇠는 `INTERNAL_SECRET` 에서 갈라 씁니다. 내부 비밀을 바꾸면 이미 열려 있던 화면의 이미지만 깨지고, 다시 불러오면 새 열쇠로 서명됩니다.
 
 ### 읽기 전용 데모 관리자
 
@@ -261,6 +264,8 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 | `EMBEDDING_DAILY_LIMIT` | 3000 | 고객의 말을 하루에 임베딩하는 횟수. 넘으면 낱말 검색으로만 찾습니다 |
 | `DEMO_NOTICE` | 예시에 문장 있음 | 챗봇 화면 맨 위에 띄우는 안내. 비우면 띄우지 않습니다 |
 | `DEMO_RATE_LIMIT_PER_MINUTE` | 120 | 읽기 전용 데모 관리자가 주소마다 1분에 받는 요청 수. 넘으면 429. 0 이면 제한하지 않습니다 |
+| `MEDIA_RATE_LIMIT_PER_MINUTE` | 300 | 이미지 대신 받기를 고객 주소마다 1분에 받는 횟수(대화 API 와 따로 셈). 넘으면 429 |
+| `FETCH_PRIVATE_HOSTS` | 비움 | 서버가 사설 · 내부 주소로 가도 되는 호스트. 운영에서는 비워 둡니다(개발용 구성만 이 컴퓨터의 목업을 엽니다) |
 
 상한에 닿아도 시나리오 · 간편 답변 · 상담사 연결은 그대로 됩니다. 오늘 쓴 양은 `scripts/prod.sh usage` 로 봅니다.
 
@@ -344,4 +349,5 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 - **재부팅 뒤 돌아오는 것.** 맥을 껐다 켠 뒤 Docker 와 컨테이너가 스스로 다시 뜨는지.
 - **다른 PC(윈도우)로 옮기기.** 9장의 내용은 해 보지 않은 것입니다.
 - **실제 언어 모델 · 임베딩으로 도는 것.** 키 없는 모드로만 봤습니다.
+- **운영 빌드에서 이미지 대신 받기(2026-11-28 추가).** 목록의 이미지를 `/runtime/v1/media` 로 내주는 것은 개발용 구성에서만 확인했습니다. 운영 이미지를 다시 빌드 · 기동하지 않았으므로, 운영 빌드의 CSP(`img-src 'self'`) 아래에서 이미지가 보이는지, 관리자 이미지(`RUNTIME_INTERNAL_URL` 빌드 인자)의 넘기기가 되는지는 보지 않았습니다. CSP 문자열은 바꾸지 않았습니다.
 - **오래 켜 둔 상태.** 며칠 켜 뒀을 때의 메모리 · 디스크. 기록은 묶여 있고, 대화 세션은 24시간 뒤 지워지고, 옛 릴리스도 정리합니다(실행 서비스는 새 릴리스를 받을 때 봇마다 최신 5건과 하던 대화의 릴리스만 남기고, 설계 서비스는 하루에 한 번 봇마다 최신 20건만 남깁니다 — 개발용 DB 에서 33건이 18건 · 20건으로 줄어드는 것을 확인). 그래도 며칠 켜 둔 상태의 메모리 · 디스크를 직접 본 것은 아닙니다.
