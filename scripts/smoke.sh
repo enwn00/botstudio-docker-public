@@ -58,6 +58,18 @@ case "$source" in "환불 규정"*) ok "문서에서 찾아 근거와 함께 답
 call POST "$CHAT/runtime/v1/sessions/$session/input" '{"type":"text","text":"예약 변경할게요"}'
 waiting="$(json "d['wait']['type']")"; form="$(json "[m for m in d['messages'] if m['type']=='form'][-1]['title']")"
 [ "$waiting" = "form" ] && ok "시나리오 시작 — 입력 폼 「$form」을 기다림" || bad "예약 변경 시나리오가 시작되지 않았습니다(기다리는 것: ${waiting:-없음})"
+# 새 예약을 끝까지 — 말한 값이 입력 폼에 미리 채워져 오고, 도구를 거쳐 끝난다. 대화를 따로 연다(위의 대화는 아래 4 에서 「입력 중 멈춤」으로 본다).
+# 휴대폰 인증은 흉내라서 번호는 아무 값, 인증번호는 정해진 값(123456)이다.
+call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'; booking="$(json "d['sessionId']")"
+call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"text","text":"판교점 대회의실 내일 오후 2시에 예약하고 싶어요"}'
+call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"send_code","field":"phone","phone":"01012345678"}'
+call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"check_code","field":"phone","code":"123456"}'
+call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"form","values":{"member_type":"개인","member_name_input":"홍길동","phone":"01012345678"}}'
+filled="$(json "' · '.join([m for m in d['messages'] if m['type']=='form'][-1]['values'].get(k,'') for k in ['branch','room_type','want_date','want_time'])")"
+[ "$filled" = "판교점 · 대회의실 · 내일 · 오후 2시" ] && ok "새 예약 — 말한 값이 입력 폼에 미리 채워져 옴($filled)" || bad "입력 폼이 말한 값으로 채워지지 않았습니다(받은 값: ${filled:-없음} · $code)"
+call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"form","values":{"branch":"판교점","room_type":"대회의실","want_date":"내일","want_time":"오후 2시"}}'
+booked="$(json "[m['text'] for m in d['messages'] if m['type']=='bot' and '예약번호' in m['text']][-1].splitlines()[-1] if d.get('closed') else ''")"
+case "$booked" in "예약번호: "*) ok "새 예약 — 도구를 거쳐 끝까지 감($booked)" ;; *) bad "새 예약이 끝나지 않았습니다($code)" ;; esac
 call GET "$CHAT/runtime/internal/bots"; [ "$code" = "404" ] && ok "내부 API 는 챗봇 주소로 닿지 않음(404)" || bad "내부 API 가 챗봇 주소로 닿습니다($code)"
 call GET "$CHAT/runtime/v1/sessions/$session"; [ "$code" = "404" ] && ok "대화 내용을 주소로 다시 읽어 갈 수 없음(404)" || bad "대화를 GET 으로 읽을 수 있습니다($code)"
 
