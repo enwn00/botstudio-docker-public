@@ -105,6 +105,24 @@ filled="$(json "' · '.join([m for m in d['messages'] if m['type']=='form'][-1][
 call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"form","values":{"branch":"판교점","room_type":"대회의실","want_date":"내일","want_time":"오후 2시"}}'
 booked="$(json "[m['text'] for m in d['messages'] if m['type']=='bot' and '예약번호' in m['text']][-1].splitlines()[-1] if d.get('closed') else ''")"
 case "$booked" in "예약번호: "*) ok "새 예약 — 도구를 거쳐 끝까지 감($booked)" ;; *) bad "새 예약이 끝나지 않았습니다($code)" ;; esac
+# 목록 · 웹 콘텐츠 — 처음 데이터의 「지점 둘러보기」(직접 입력 바둑판 → 고르면 붙여 넣은 HTML 이용 안내 시트). 그 전의 데이터로 띄운 스택이면 건너뛴다
+call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'; tour="$(json "d['sessionId']")"
+call POST "$CHAT/runtime/v1/sessions/$tour/input" '{"type":"text","text":"지점 둘러보고 싶어요"}'
+cards="$(json "len([m for m in d['messages'] if m['type']=='list'][-1]['cards'])")"
+if [ -z "$cards" ]; then
+  echo "  건너뜀  「지점 둘러보기」가 없는 릴리스입니다(관리자의 「처음 데이터로 되돌리기」 뒤에 봅니다)"
+else
+  [ "$cards" = "4" ] && ok "목록 — 지점 카드 $cards개(관리자가 쓴 틀 · CSS 를 실행 서비스가 정리해 그림)" || bad "지점 목록 카드가 4개가 아닙니다(${cards})"
+  call POST "$CHAT/runtime/v1/sessions/$tour/input" '{"type":"pick","index":1}'
+  sheet="$(json "[(m['title'], m['display'], m['ok']) for m in d['messages'] if m['type']=='web'][-1]")"
+  [ "$sheet" = "('판교점 이용 안내', 'sheet', True)" ] && ok "웹 콘텐츠 — 고른 지점의 이용 안내 시트(붙여 넣은 HTML 을 정리한 본문)" || bad "고른 뒤 웹 콘텐츠 시트가 오지 않았습니다(${sheet:-없음} · $code)"
+  case "$body" in *trackPage*) bad "웹 콘텐츠 본문에 붙여 넣은 HTML 의 스크립트가 남았습니다" ;; *) ok "웹 콘텐츠 본문에 스크립트가 남지 않음" ;; esac
+fi
+# 이미지 대신 받기는 실행 서비스가 서명한 주소만 — 두 화면의 경로 모두 실행 서비스의 서명 검사까지 닿는다
+call GET "$CHAT/runtime/v1/media?u=aHR0cHM6Ly9leGFtcGxlLnRlc3QvYS5wbmc&s=00000000000000000000000000000000"
+[ "$code" = "404" ] && [ -n "$(json "d['message']")" ] && ok "이미지 대신 받기 — 서명이 틀린 주소는 받지 않음(챗봇 경로 404)" || bad "서명이 틀린 이미지 주소를 받았거나 실행 서비스에 닿지 않습니다($code)"
+call GET "$ADMIN/runtime/v1/media?u=aHR0cHM6Ly9leGFtcGxlLnRlc3QvYS5wbmc&s=00000000000000000000000000000000"
+[ "$code" = "404" ] && [ -n "$(json "d['message']")" ] && ok "이미지 대신 받기 — 관리자 경로도 실행 서비스의 서명 검사로(404)" || bad "관리자 화면의 이미지 경로가 실행 서비스에 닿지 않습니다($code)"
 call GET "$CHAT/runtime/internal/bots"; [ "$code" = "404" ] && ok "내부 API 는 챗봇 주소로 닿지 않음(404)" || bad "내부 API 가 챗봇 주소로 닿습니다($code)"
 call GET "$CHAT/runtime/v1/sessions/$session"; [ "$code" = "404" ] && ok "대화 내용을 주소로 다시 읽어 갈 수 없음(404)" || bad "대화를 GET 으로 읽을 수 있습니다($code)"
 
@@ -120,6 +138,13 @@ said="$(json "[m for m in d['data']['messages'] if m['type']=='user'][0]['text']
 [ "$said" = "취소 수수료 있어요?" ] && ok "대화 하나의 메시지와 실행 기록 $(json "len(d['data']['trace'])")줄" || bad "대화 하나를 읽지 못했습니다($code)"
 call GET "$ADMIN/api/v1/bots/$BOT/conversations/stats?days=1"
 [ "$code" = "200" ] && [ "$(json "d['data']['total'] >= 1")" = "True" ] && ok "최근 1일 대화 $(json "d['data']['total']")건 · 못 알아들은 말 $(json "len(d['data']['missed'])")가지" || bad "대화 통계를 읽지 못했습니다($code)"
+
+# 노드 미리보기 — 목록 · 웹 콘텐츠 설정 창이 저장하기 전의 설정으로 고객 화면을 그린다(관리자 → 설계 서비스 → 실행 서비스)
+call POST "$ADMIN/api/v1/bots/$BOT/preview/node" '{"node":{"type":"list","cfg":{"from":"manual","fields":[{"key":"name","label":"이름","type":"text"}],"rows":[{"name":"가"},{"name":"나"}],"layout":"grid","cols":2,"html":"<b class=\"it-n\">{name}</b>","css":".it-n { color: #101828; }","pick":"none"}}}'
+scoped="$(json "[m for m in d['data']['messages'] if m['type']=='list'][0]['css']")"
+case "$scoped" in *'[data-lst='*) ok "노드 미리보기(목록) — 카드 $(json "len([m for m in d['data']['messages'] if m['type']=='list'][0]['cards'])")개, 관리자 CSS 는 이 목록 범위로 묶임" ;; *) bad "목록 미리보기가 오지 않았습니다($code)" ;; esac
+call POST "$ADMIN/api/v1/bots/$BOT/preview/node" '{"node":{"type":"web","cfg":{"from":"html","html":"<main><h2>안내</h2><p>본문 <b>굵게</b></p><script>x()</script></main>","title":"시험"}}}'
+[ "$(json "d['data']['port']")" = "성공" ] && [ "$(json "[m for m in d['data']['messages'] if m['type']=='web'][0]['ok']")" = "True" ] && ok "노드 미리보기(웹 콘텐츠) — 붙여 넣은 HTML 을 정리해 「성공」" || bad "웹 콘텐츠 미리보기가 오지 않았습니다($code · $(json "d.get('message','')"))"
 
 echo "6. 보안 헤더"
 # 응답 헤더 하나를 읽는다: header <주소> <이름>
