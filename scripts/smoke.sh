@@ -59,11 +59,13 @@ call POST "$CHAT/runtime/v1/sessions/$session/input" '{"type":"text","text":"예
 waiting="$(json "d['wait']['type']")"; form="$(json "[m for m in d['messages'] if m['type']=='form'][-1]['title']")"
 [ "$waiting" = "form" ] && ok "시나리오 시작 — 입력 폼 「$form」을 기다림" || bad "예약 변경 시나리오가 시작되지 않았습니다(기다리는 것: ${waiting:-없음})"
 # 새 예약을 끝까지 — 말한 값이 입력 폼에 미리 채워져 오고, 도구를 거쳐 끝난다. 대화를 따로 연다(위의 대화는 아래 4 에서 「입력 중 멈춤」으로 본다).
-# 휴대폰 인증은 흉내라서 번호는 아무 값, 인증번호는 정해진 값(123456)이다.
+# 문자를 실제로 보내지 않는 시험 방식이라 번호는 아무 값이고, 서버가 만든 인증번호가 응답의 폼에 실려 온다 — 그 값을 그대로 낸다.
 call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'; booking="$(json "d['sessionId']")"
 call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"text","text":"판교점 대회의실 내일 오후 2시에 예약하고 싶어요"}'
 call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"send_code","field":"phone","phone":"01012345678"}'
-call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"check_code","field":"phone","code":"123456"}'
+vcode="$(json "[m for m in d['messages'] if m['type']=='form'][-1]['verify']['phone'].get('testCode','')")"
+case "$vcode" in [0-9][0-9][0-9][0-9][0-9][0-9]) ok "휴대폰 인증 — 인증번호를 새로 만들어 폼에 실어 줌(문자를 보내지 않는 시험 방식)" ;; *) bad "응답에 인증번호가 없습니다(받은 값: ${vcode:-없음} · $code)" ;; esac
+call POST "$CHAT/runtime/v1/sessions/$booking/input" "{\"type\":\"check_code\",\"field\":\"phone\",\"code\":\"$vcode\"}"
 call POST "$CHAT/runtime/v1/sessions/$booking/input" '{"type":"form","values":{"member_type":"개인","member_name_input":"홍길동","phone":"01012345678"}}'
 filled="$(json "' · '.join([m for m in d['messages'] if m['type']=='form'][-1]['values'].get(k,'') for k in ['branch','room_type','want_date','want_time'])")"
 [ "$filled" = "판교점 · 대회의실 · 내일 · 오후 2시" ] && ok "새 예약 — 말한 값이 입력 폼에 미리 채워져 옴($filled)" || bad "입력 폼이 말한 값으로 채워지지 않았습니다(받은 값: ${filled:-없음} · $code)"
