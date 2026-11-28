@@ -208,6 +208,8 @@ services:
       #   먼저 이 컴퓨터에서: ollama pull bge-m3 · ollama serve   그다음: EMBEDDING_PROVIDER=ollama 를 .env 에 넣고 docker compose up -d runtime
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      # 상품 도구(상품 검색 · 상품 상세)가 부를 API. 개발용 기본은 이 컴퓨터에서 띄운 목업 API(:8411). 운영 구성에는 기본값을 두지 않는다 — 비면 그 도구는 「시스템 오류」
+      SHOP_API_URL: ${SHOP_API_URL:-http://host.docker.internal:8411}
       # 비우면 제공자의 기본 모델(voyage-4 · bge-m3)
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
