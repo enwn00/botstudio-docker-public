@@ -221,6 +221,8 @@ services:
       FETCH_PRIVATE_HOSTS: ${FETCH_PRIVATE_HOSTS:-host.docker.internal:8411}
       # 이미지 대신 받기(/v1/media)를 고객 주소마다 1분에 몇 번까지 받을지(0 이면 제한 없음). 대화 API 의 제한과 따로 센다
       MEDIA_RATE_LIMIT_PER_MINUTE: ${MEDIA_RATE_LIMIT_PER_MINUTE:-600}
+      # 웹 콘텐츠가 주소로 가져올 수 있는 호스트(쉼표로 여럿). 비우면 공인 주소 어디든 — 좁히고 싶을 때만 넣는다(사설 주소는 위 FETCH_PRIVATE_HOSTS 만)
+      WEB_ALLOWED_HOSTS: ${WEB_ALLOWED_HOSTS:-}
       # 비우면 제공자의 기본 모델(voyage-4 · bge-m3)
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
