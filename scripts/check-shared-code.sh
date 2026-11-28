@@ -7,7 +7,8 @@
 #      - 통째로 같은 파일: 다른 것은 가져오기 경로뿐이어야 한다(.ts 확장자, 「지금 봇」을 주는 곳: runtime 은 context, admin 은 store).
 #      - 앞부분만 같은 파일(nlu · rules): runtime 파일의 표시 줄 앞까지가 admin 파일과 같아야 한다. 가져오기 줄은 견주지 않는다.
 #   2. 두 서비스에 겹쳐 적은 상수 — 설계 서비스(PHP)와 대화 실행 서비스(TypeScript)가 같은 값을 따로 들고 있는 것.
-#      API 도구의 필수 입력, 기본 엔터티, 흐름 종류, 노드 종류. 2 는 compose 로 api · runtime 이 떠 있어야 한다.
+#      API 도구의 필수 입력, 기본 엔터티, 흐름 종류, 노드 종류, 목록 노드의 상한 · 표시 방식. 2 는 compose 로 api · runtime 이 떠 있어야 한다.
+#   3. 두 화면에 같이 둔 그리기 — botstudio-chat 과 botstudio-admin 의 src/components/rich(정리된 나무 · 목록 그리기 · 틀 CSS). 통째로 같아야 한다.
 #
 # 쓰는 법(botstudio-docker 폴더에서):  scripts/check-shared-code.sh
 set -euo pipefail
@@ -16,7 +17,7 @@ cd "$(dirname "$0")/.."
 ROOT="${CHECK_ROOT:-..}"  # 저장소들이 나란히 있는 폴더(시험할 때만 바꾼다)
 RUNTIME_ENGINE="$ROOT/botstudio-runtime/src/engine"
 ADMIN_LIB="$ROOT/botstudio-admin/src/lib"
-WHOLE_FILES=(graph catalog types josa util)
+WHOLE_FILES=(graph catalog types josa util list)
 # 이름:표시 줄 — runtime 파일에서 이 줄부터는 대화 실행 서비스에만 있다
 PREFIX_FILES=("nlu:/* ── 인텐트 고르기" "rules:/* ── 발화 나누기")
 failed=0
@@ -73,6 +74,8 @@ design=$(docker compose exec -T api php -r '
     "systemEntities" => App\Support\BotNlu::SYSTEM_ENTITIES,
     "flowKinds" => App\Models\Flow::KINDS,
     "nodeTypes" => App\Support\GraphValidator::TYPES,
+    "listLimits" => App\Support\ListRules::LIMITS,
+    "listLayouts" => App\Support\ListRules::LAYOUTS,
   ], JSON_UNESCAPED_UNICODE);
 ')
 printf '%s' "$design" | docker compose exec -T runtime node --input-type=module -e '
@@ -80,6 +83,7 @@ printf '%s' "$design" | docker compose exec -T runtime node --input-type=module 
   import { PARTS, TYPES } from "./src/engine/catalog.ts";
   import { SYSTEM_ENTITIES } from "./src/engine/nlu.ts";
   import { FLOW_KINDS } from "./src/snapshot.ts";
+  import { LIST_LAYOUTS, LIST_LIMITS } from "./src/engine/list.ts";
 
   const design = JSON.parse(readFileSync(0, "utf8"));
   const runtime = {
@@ -87,8 +91,10 @@ printf '%s' "$design" | docker compose exec -T runtime node --input-type=module 
     systemEntities: SYSTEM_ENTITIES.map((entity) => entity.id),
     flowKinds: FLOW_KINDS,
     nodeTypes: Object.keys(TYPES),
+    listLimits: LIST_LIMITS,
+    listLayouts: LIST_LAYOUTS,
   };
-  const labels = { parts: "API 도구와 필수 입력", systemEntities: "기본 엔터티", flowKinds: "흐름 종류", nodeTypes: "노드 종류" };
+  const labels = { parts: "API 도구와 필수 입력", systemEntities: "기본 엔터티", flowKinds: "흐름 종류", nodeTypes: "노드 종류", listLimits: "목록 노드의 상한", listLayouts: "목록 표시 방식" };
   // 순서는 보지 않는다(같은 것을 갖고 있는지만 본다)
   const canonical = (value) => JSON.stringify(Array.isArray(value) ? [...value].sort() : Object.fromEntries(Object.entries(value).sort()));
   let failed = false;
@@ -99,6 +105,22 @@ printf '%s' "$design" | docker compose exec -T runtime node --input-type=module 
   }
   process.exit(failed ? 1 : 0);
 ' || failed=1
+
+echo "3. 두 화면에 같이 둔 그리기(chat ↔ admin src/components/rich)"
+CHAT_RICH="$ROOT/botstudio-chat/src/components/rich"
+ADMIN_RICH="$ROOT/botstudio-admin/src/components/rich"
+for name in $( (ls "$CHAT_RICH" 2>/dev/null; ls "$ADMIN_RICH" 2>/dev/null) | sort -u ); do
+  if [[ ! -f "$CHAT_RICH/$name" || ! -f "$ADMIN_RICH/$name" ]]; then
+    echo "   ✗ $name — 한쪽에 파일이 없습니다"
+    failed=1
+  elif difference=$(diff "$CHAT_RICH/$name" "$ADMIN_RICH/$name"); then
+    echo "   ✓ $name"
+  else
+    echo "   ✗ $name — 다릅니다(왼쪽 chat, 오른쪽 admin):"
+    echo "$difference" | sed 's/^/       /'
+    failed=1
+  fi
+done
 
 if [[ $failed -ne 0 ]]; then
   echo "어긋난 곳이 있습니다. 한쪽을 고쳤다면 다른 쪽도 같이 고치세요."

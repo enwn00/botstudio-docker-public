@@ -121,6 +121,8 @@ services:
     working_dir: /app
     environment:
       API_INTERNAL_URL: http://api-web
+      # 이미지 대신 받기(/runtime/v1/media)만 대화 실행 서비스로 넘긴다 — 관리자 화면이 실행 서비스에 직접 닿는 유일한 길(서명한 주소만 받는다)
+      RUNTIME_INTERNAL_URL: http://runtime:3000
       NEXT_PUBLIC_CHAT_URL: http://localhost:${CHAT_PORT:-3300}
       NEXT_TELEMETRY_DISABLED: "1"
       WATCHPACK_POLLING: "true"
@@ -210,6 +212,11 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       # 관리자가 등록한 API 도구가 부를 수 있는 호스트(쉼표로 여럿). 개발용은 이 컴퓨터(host.docker.internal)만. 운영 구성에는 기본값을 두지 않는다 — 비면 등록 도구는 「시스템 오류」
       TOOL_ALLOWED_HOSTS: ${TOOL_ALLOWED_HOSTS:-host.docker.internal}
+      # 사설 · 내부 주소로 가도 되는 호스트(쉼표로 여럿) — 도구 호출 · 이미지 대신 받기 · 웹 콘텐츠가 함께 본다. 개발용은 이 컴퓨터(host.docker.internal)만.
+      # 이 목록에 없는 호스트는 이름이 사설 · 루프백 주소로 풀리면 가져오지 않는다. 운영 구성에는 기본값을 두지 않는다
+      FETCH_PRIVATE_HOSTS: ${FETCH_PRIVATE_HOSTS:-host.docker.internal}
+      # 이미지 대신 받기(/v1/media)를 고객 주소마다 1분에 몇 번까지 받을지(0 이면 제한 없음). 대화 API 의 제한과 따로 센다
+      MEDIA_RATE_LIMIT_PER_MINUTE: ${MEDIA_RATE_LIMIT_PER_MINUTE:-600}
       # 비우면 제공자의 기본 모델(voyage-4 · bge-m3)
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
