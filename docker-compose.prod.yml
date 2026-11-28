@@ -146,6 +146,8 @@ services:
         API_INTERNAL_URL: http://api-web
         # 화면의 「챗봇 페이지 열기」가 가리킬 공개 주소 — 빌드할 때 굳는다
         NEXT_PUBLIC_CHAT_URL: ${CHAT_PUBLIC_URL:?CHAT_PUBLIC_URL 을 .env.prod 에 넣어 주세요}
+        # 목록 · 웹 콘텐츠의 이미지를 대신 받는 경로(/runtime/v1/media)만 대화 실행 서비스로 넘긴다 — 실행 서비스가 서명한 주소만 받는다
+        RUNTIME_INTERNAL_URL: http://runtime:3000
     image: botstudio-admin:prod
     networks: [edge, app]
     depends_on:
@@ -212,6 +214,8 @@ services:
       args:
         API_INTERNAL_URL: http://api-web-demo
         NEXT_PUBLIC_CHAT_URL: ${CHAT_PUBLIC_URL:?CHAT_PUBLIC_URL 을 .env.prod 에 넣어 주세요}
+        # 읽기 전용 데모의 테스트 대화는 이미지 주소를 서명하지 않지만(방문자가 고른 주소를 가져오지 않게), 진짜 관리자와 같은 길을 둔다
+        RUNTIME_INTERNAL_URL: http://runtime:3000
     image: botstudio-admin:prod-demo
     networks: [edge, app]
     depends_on:
@@ -285,6 +289,10 @@ services:
       USAGE_TIMEZONE: ${USAGE_TIMEZONE:-Asia/Seoul}
       # 챗봇 화면 맨 위에 띄우는 안내 문장. 공개 데모에서는 「실제 개인정보를 넣지 마세요」를 띄운다. 비우면 띄우지 않는다
       DEMO_NOTICE: ${DEMO_NOTICE:-}
+      # 사설 · 내부 주소로 가도 되는 호스트(도구 호출 · 이미지 대신 받기 · 웹 콘텐츠 공통). 운영에서는 비워 둔다 — 비면 사설 주소로는 아무 데도 가지 않는다
+      FETCH_PRIVATE_HOSTS: ${FETCH_PRIVATE_HOSTS:-}
+      # 이미지 대신 받기(/v1/media)를 고객 주소마다 1분에 몇 번까지(대화 API 와 따로 센다). 목록 하나에 이미지가 20장일 수 있다
+      MEDIA_RATE_LIMIT_PER_MINUTE: ${MEDIA_RATE_LIMIT_PER_MINUTE:-300}
     networks: [app, runtime-data]
     depends_on:
       runtime-db:
