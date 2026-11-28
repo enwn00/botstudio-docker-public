@@ -277,6 +277,10 @@ services:
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_EFFORT: ${LLM_EFFORT:-low}
       LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-}
+      # 한 턴에서 모델을 기다리는 시간의 합(비우면 25000). 화면 · 중계의 시간 제한(30초)보다 짧아야 한다 — 실행 서비스 README 「시간 제한의 순서」
+      LLM_TURN_BUDGET_MS: ${LLM_TURN_BUDGET_MS:-}
+      # Ollama 가 모델을 메모리에 붙들어 둘 시간(5m · 30m · -1). 비우면 Ollama 기본값
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-}
       # 임베딩을 어디서 할지. 비우면 키에 따라(voyage 또는 keyword). ollama 면 이 컴퓨터의 Ollama 로 뜻까지 찾는다 — 바깥으로 나가지 않고 돈도 들지 않는다.
       # 그때는 이 컴퓨터에 Ollama 가 떠 있어야 하고(ollama pull bge-m3), 꺼져 있으면 낱말로만 찾는다
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-}
