@@ -39,6 +39,11 @@ x-api-environment: &api-environment
   APP_ENV: production
   APP_DEBUG: "false"
   APP_KEY: ${APP_KEY:?APP_KEY 를 .env.prod 에 넣어 주세요}
+  # 관리자 페이지에 로그인하는 계정. 비워 두면 계정을 만들지 않아 고칠 수 있는 관리자에는 아무도 들어갈 수 없다(읽기 전용 데모는 로그인 없이 열린다).
+  # 비밀번호는 12자 이상이어야 한다(짧으면 설계 서비스가 뜨지 않는다)
+  ADMIN_NAME: ${ADMIN_NAME:-관리자}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
   APP_URL: ${ADMIN_PUBLIC_URL:?ADMIN_PUBLIC_URL 을 .env.prod 에 넣어 주세요}
   APP_LOCALE: ko
   APP_TIMEZONE: Asia/Seoul

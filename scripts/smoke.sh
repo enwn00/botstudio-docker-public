@@ -19,11 +19,31 @@ BOT="${SMOKE_BOT:-b1}"
 fail=0
 ok()  { echo "  통과  $*"; }
 bad() { echo "  실패  $*"; fail=1; }
+# 관리자 API 는 로그인해야 쓴다 — 세션 쿠키를 여기 담아 두고 요청마다 싣는다
+JAR="$(mktemp)"; trap 'rm -f "$JAR"' EXIT
+# 쿠키 그릇에서 요청 위조 방지 토큰을 꺼낸다(바꾸는 요청의 헤더로 싣는다)
+xsrf() { python3 -I -c "
+import sys, urllib.parse
+for line in open(sys.argv[1]):
+    part = line.rstrip('\n').split('\t')
+    if len(part) > 6 and part[5] == 'XSRF-TOKEN': print(urllib.parse.unquote(part[6]))" "$JAR" 2>/dev/null | tail -1; }
+# 설정 값을 읽는다: 환경 변수 → 이 폴더의 값 파일(개발용 .env, 운영용 .env.prod) → 개발용이면 .env.example 의 기본값
+setting() {
+  local value="${!1:-}" file
+  if [ -z "$value" ]; then
+    for file in $([ "$mode" = "prod" ] && echo ".env.prod.local .env.prod" || echo ".env .env.example"); do
+      [ -f "$file" ] && value="$(grep -E "^$1=" "$file" | tail -1 | cut -d= -f2-)"
+      [ -n "$value" ] && break
+    done
+  fi
+  printf '%s' "$value"
+}
 # 주소를 불러 상태 코드와 본문을 받는다: call <메서드> <주소> [본문] → $code, $body
 call() {
-  local out
-  if [ -n "${3:-}" ]; then out="$(curl -s --max-time 30 -w '\n%{http_code}' -X "$1" -H 'Content-Type: application/json' -H 'Accept: application/json' -d "$3" "$2" || true)"
-  else out="$(curl -s --max-time 30 -w '\n%{http_code}' -X "$1" -H 'Accept: application/json' "$2" || true)"; fi
+  local out token=""
+  [ "$1" = "GET" ] || token="$(xsrf)"
+  if [ -n "${3:-}" ]; then out="$(curl -s --max-time 30 -b "$JAR" -c "$JAR" -w '\n%{http_code}' -X "$1" -H 'Content-Type: application/json' -H 'Accept: application/json' ${token:+-H "X-XSRF-TOKEN: $token"} -d "$3" "$2" || true)"
+  else out="$(curl -s --max-time 30 -b "$JAR" -c "$JAR" -w '\n%{http_code}' -X "$1" -H 'Accept: application/json' ${token:+-H "X-XSRF-TOKEN: $token"} "$2" || true)"; fi
   code="${out##*$'\n'}"; body="${out%$'\n'*}"
 }
 # 본문(JSON)에서 값을 꺼낸다: json '<파이썬 식 — d 가 본문>'
@@ -39,7 +59,20 @@ call GET "$ADMIN/";                   [ "$code" = "200" ] && ok "관리자 페�
 call GET "$ADMIN/api/v1/health";      [ "$code" = "200" ] && ok "관리자 → 설계 서비스: DB $(json "d['data']['database']")" || bad "관리자에서 설계 서비스가 닿지 않습니다($code)"
 call GET "$CHAT/runtime/v1/bots";     [ "$code" = "200" ] && [ -n "$(json "[b for b in d if b['id']=='$BOT'][0]['name']")" ] && ok "챗봇 → 대화 실행 서비스: 봇 「$(json "[b for b in d if b['id']=='$BOT'][0]['name']")」" || bad "챗봇에서 대화 실행 서비스의 봇 $BOT 가 보이지 않습니다($code)"
 
-echo "2. 설계 서비스가 만든 릴리스가 실행 서비스에 가 있는가"
+echo "2. 관리자 로그인"
+call GET "$ADMIN/api/v1/bots"; [ "$code" = "401" ] && ok "로그인하지 않으면 관리자 API 는 닫혀 있음(401)" || bad "로그인 없이 관리자 API 가 열려 있습니다($code)"
+call GET "$ADMIN/api/v1/auth/me"   # 세션과 요청 위조 방지 토큰을 받는다
+admin_email="$(setting ADMIN_EMAIL)"; admin_password="$(setting ADMIN_PASSWORD)"
+if [ -z "$admin_email" ] || [ -z "$admin_password" ]; then
+  bad "관리자 계정 값(ADMIN_EMAIL · ADMIN_PASSWORD)을 찾지 못했습니다 — 환경 변수나 이 폴더의 값 파일에 넣어 주세요"
+else
+  # 본문은 따로 만든다 — 맥의 bash 3.2 는 "$( … "…{a, b}…" … )" 처럼 겹친 따옴표 안의 중괄호를 풀어 버린다
+  login_body="$(python3 -I -c 'import json, sys; print(json.dumps(dict(email=sys.argv[1], password=sys.argv[2])))' "$admin_email" "$admin_password")"
+  call POST "$ADMIN/api/v1/auth/login" "$login_body"
+  [ "$code" = "200" ] && ok "로그인($admin_email)" || bad "로그인하지 못했습니다($code · $(json "d.get('message','')")) — 계정 값이 띄운 서비스의 것과 같은지 확인하세요"
+fi
+
+echo "3. 설계 서비스가 만든 릴리스가 실행 서비스에 가 있는가"
 call GET "$ADMIN/api/v1/bots/$BOT/release"
 design_release="$(json "d['data']['number']")"; pending="$(json "d['data']['pending']")"
 call GET "$CHAT/runtime/v1/bots/$BOT"
@@ -48,7 +81,7 @@ serving_release="$(json "d['release']")"
   && ok "설계 서비스의 마지막 릴리스 $design_release = 고객에게 나가는 릴리스 $serving_release (못 보낸 것 0)" \
   || bad "릴리스가 어긋납니다(설계 ${design_release:-?} · 나가는 것 ${serving_release:-?} · 못 보낸 것 ${pending:-?})"
 
-echo "3. 고객 대화 — 챗봇 주소로만"
+echo "4. 고객 대화 — 챗봇 주소로만"
 call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'
 session="$(json "d['sessionId']")"
 [ "$code" = "201" ] && [ -n "$session" ] && ok "대화 시작($session)" || bad "대화를 시작하지 못했습니다($code)"
@@ -75,7 +108,7 @@ case "$booked" in "예약번호: "*) ok "새 예약 — 도구를 거쳐 끝까�
 call GET "$CHAT/runtime/internal/bots"; [ "$code" = "404" ] && ok "내부 API 는 챗봇 주소로 닿지 않음(404)" || bad "내부 API 가 챗봇 주소로 닿습니다($code)"
 call GET "$CHAT/runtime/v1/sessions/$session"; [ "$code" = "404" ] && ok "대화 내용을 주소로 다시 읽어 갈 수 없음(404)" || bad "대화를 GET 으로 읽을 수 있습니다($code)"
 
-echo "4. 관리자 — 미리보기와 대화 기록(설계 서비스가 실행 서비스를 부른다)"
+echo "5. 관리자 — 미리보기와 대화 기록(설계 서비스가 실행 서비스를 부른다)"
 call POST "$ADMIN/api/v1/bots/$BOT/preview/knowledge" '{"query":"주차 되나요?"}'
 found="$(json "d['data']['reply']['source']")"
 case "$found" in *주차*) ok "검색 시험: 「주차 되나요?」 → $found" ;; *) bad "검색 시험이 주차 조각을 찾지 못했습니다(받은 것: ${found:-없음} · $code)" ;; esac
@@ -88,7 +121,7 @@ said="$(json "[m for m in d['data']['messages'] if m['type']=='user'][0]['text']
 call GET "$ADMIN/api/v1/bots/$BOT/conversations/stats?days=1"
 [ "$code" = "200" ] && [ "$(json "d['data']['total'] >= 1")" = "True" ] && ok "최근 1일 대화 $(json "d['data']['total']")건 · 못 알아들은 말 $(json "len(d['data']['missed'])")가지" || bad "대화 통계를 읽지 못했습니다($code)"
 
-echo "5. 보안 헤더"
+echo "6. 보안 헤더"
 # 응답 헤더 하나를 읽는다: header <주소> <이름>
 header() { curl -s -D - -o /dev/null --max-time 15 "$1" | tr -d '\r' | grep -i "^$2:" | head -1 | cut -d' ' -f2-; }
 for page in "$CHAT/$BOT" "$ADMIN/"; do
@@ -104,8 +137,9 @@ if [ "$mode" = "prod" ]; then
 fi
 
 if [ -n "$DEMO" ]; then
-  echo "6. 읽기 전용 데모 관리자"
-  call GET "$DEMO/api/v1/bots"; [ "$code" = "200" ] && ok "봇 목록은 보임" || bad "데모 관리자에서 봇 목록이 보이지 않습니다($code)"
+  echo "7. 읽기 전용 데모 관리자"
+  : > "$JAR"   # 로그인 쿠키를 버린다 — 데모는 로그인 없이 보이는지 본다(쿠키는 포트를 가리지 않아 그대로 두면 실린다)
+  call GET "$DEMO/api/v1/bots"; [ "$code" = "200" ] && ok "로그인 없이 봇 목록이 보임" || bad "데모 관리자에서 봇 목록이 보이지 않습니다($code)"
   call PATCH "$DEMO/api/v1/bots/$BOT" '{"name":"x"}'; [ "$code" = "403" ] && ok "바꾸는 요청은 거절(403)" || bad "데모 관리자가 바꾸는 요청을 거절하지 않습니다($code)"
   call GET "$DEMO/api/v1/bots/$BOT/conversations"; [ "$code" = "403" ] && ok "대화 기록은 보여 주지 않음(403)" || bad "데모 관리자에서 대화 기록이 보입니다($code)"
   call POST "$DEMO/api/v1/bots/$BOT/preview/knowledge" '{"query":"주차 되나요?"}'; [ "$code" = "200" ] && ok "검색 시험(저장하지 않는 미리보기)은 됨" || bad "데모 관리자에서 미리보기가 되지 않습니다($code)"

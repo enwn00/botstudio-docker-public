@@ -71,6 +71,10 @@ case "$cmd" in
     done
     secrets="$(for key in INTERNAL_SECRET DB_PASSWORD DB_ROOT_PASSWORD RUNTIME_DB_PASSWORD RUNTIME_DB_ROOT_PASSWORD; do env_value "$key"; echo; done | sort | uniq -d | grep -c . || true)"
     if [ "$secrets" != "0" ]; then bad "비밀 값 중 같은 것이 있습니다 — 모두 서로 다르게 넣으세요"; else ok "비밀 값이 서로 다름"; fi
+    admin_password="$(env_value ADMIN_PASSWORD)"
+    if [ -z "$(env_value ADMIN_EMAIL)" ] || [ -z "$admin_password" ]; then echo "  알림  ADMIN_EMAIL · ADMIN_PASSWORD 가 비어 있습니다 — 고칠 수 있는 관리자 페이지에 아무도 로그인할 수 없습니다(읽기 전용 데모는 로그인 없이 열립니다)"
+    elif [ "${#admin_password}" -lt 12 ]; then bad "ADMIN_PASSWORD 가 12자보다 짧습니다 — 설계 서비스가 뜨지 않습니다"
+    else ok "관리자 계정 값 있음(비밀번호 ${#admin_password}자)"; fi
     if [ -z "$(env_value DEMO_NOTICE)" ]; then bad "DEMO_NOTICE 가 비어 있습니다 — 다른 사람에게 보여 줄 때는 안내 문장을 넣으세요"; else ok "DEMO_NOTICE 있음"; fi
     if [ -n "$(env_value ANTHROPIC_API_KEY)" ] || [ -n "$(env_value VOYAGE_API_KEY)" ]; then
       echo "  알림  실제 언어 모델 · 임베딩 키가 들어 있습니다 — 호출마다 요금이 나가고, 고객의 말과 문서 조각이 그 서비스로 나갑니다"
@@ -111,10 +115,13 @@ case "$cmd" in
     [ "$(code "http://localhost:$admin_port/api/v1/health")" = "200" ] && ok "관리자 페이지에서 설계 서비스가 닿음" || bad "설계 서비스가 닿지 않습니다"
     demo_port="${PROD_LOCAL_DEMO_PORT:-13201}"
     [ "$(code "http://localhost:$demo_port/api/v1/bots")" = "200" ] && ok "읽기 전용 데모 관리자에서 봇 목록이 보임" || bad "읽기 전용 데모 관리자가 닿지 않습니다"
-    write_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X PATCH -H 'Content-Type: application/json' -d '{"name":"x"}' "http://localhost:$demo_port/api/v1/bots/b1" || true)"
+    # 브라우저가 같은 출처에서 보낸 요청처럼 부른다(Sec-Fetch-Site) — 그 표시도 토큰도 없는 요청은 요청 위조 방지가 먼저 419 로 거절한다
+    write_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X PATCH -H 'Sec-Fetch-Site: same-origin' -H 'Content-Type: application/json' -d '{"name":"x"}' "http://localhost:$demo_port/api/v1/bots/b1" || true)"
     [ "$write_code" = "403" ] && ok "읽기 전용 데모 관리자는 바꾸는 요청을 거절함(403)" || bad "읽기 전용 데모 관리자가 바꾸는 요청을 거절하지 않습니다($write_code)"
-    reset_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST "http://localhost:$admin_port/api/v1/demo/reset" || true)"
-    [ "$reset_code" = "403" ] && ok "처음 데이터로 되돌리기는 막혀 있음(403)" || bad "처음 데이터로 되돌리기가 막혀 있지 않습니다($reset_code)"
+    [ "$(code "http://localhost:$admin_port/api/v1/bots")" = "401" ] && ok "고칠 수 있는 관리자는 로그인해야 열림(401)" || bad "로그인 없이 관리자 API 가 열려 있습니다"
+    reset_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST -H 'Sec-Fetch-Site: same-origin' "http://localhost:$admin_port/api/v1/demo/reset" || true)"
+    # 로그인하지 않았으면 401, 로그인했더라도 운영 환경에서는 403 이다
+    [ "$reset_code" = "401" ] || [ "$reset_code" = "403" ] && ok "처음 데이터로 되돌리기는 막혀 있음($reset_code)" || bad "처음 데이터로 되돌리기가 막혀 있지 않습니다($reset_code)"
 
     if [ "$fail" = "0" ]; then echo "모두 통과했습니다."; else echo "확인할 것이 있습니다(위의 「확인」 줄)."; exit 1; fi
     ;;
