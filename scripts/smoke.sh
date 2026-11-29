@@ -132,6 +132,20 @@ else
     *) bad "입력 폼을 끝까지 내지 못했습니다($code · $(json "[m for m in d['messages'] if m['type']=='form'][-1].get('errors')"))" ;;
   esac
 fi
+# 입력 폼의 제출 시 검증 — 처음 데이터의 「쿠폰 등록」(예시 API 도구 · 흉내 응답). 실패 문구가 항목 아래에 남고, 맞는 쿠폰이면 응답 값으로 안내한다
+call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'; coupon="$(json "d['sessionId']")"
+call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"text","text":"쿠폰 등록할게요"}'
+if [ "$(json "[m for m in d['messages'] if m['type']=='form'][-1]['title']")" != "쿠폰 등록" ]; then
+  echo "  건너뜀  「쿠폰 등록」이 없는 릴리스입니다(demo:catch-up 이나 처음 데이터로 되돌린 뒤에 봅니다)"
+else
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form","values":{"coupon_code":"USED10","coupon_branch":"GN"}}'
+  used="$(json "[m for m in d['messages'] if m['type']=='form'][-1]['errors'].get('coupon_code','')")"
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form","values":{"coupon_code":"WELCOME20","coupon_branch":"GN"}}'
+  case "$used|$body" in
+    이미\ 사용한*"첫 달 이용료 20% 할인"*) ok "입력 폼 제출 시 검증 — 업무 실패 문구는 항목 아래, 통과하면 응답 값(쿠폰 이름)으로 안내" ;;
+    *) bad "제출 시 검증이 기대대로 돌지 않았습니다($code · 실패 문구: $used)" ;;
+  esac
+fi
 # 이미지 대신 받기는 실행 서비스가 서명한 주소만 — 두 화면의 경로 모두 실행 서비스의 서명 검사까지 닿는다
 call GET "$CHAT/runtime/v1/media?u=aHR0cHM6Ly9leGFtcGxlLnRlc3QvYS5wbmc&s=00000000000000000000000000000000"
 [ "$code" = "404" ] && [ -n "$(json "d['message']")" ] && ok "이미지 대신 받기 — 서명이 틀린 주소는 받지 않음(챗봇 경로 404)" || bad "서명이 틀린 이미지 주소를 받았거나 실행 서비스에 닿지 않습니다($code)"
