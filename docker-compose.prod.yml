@@ -299,6 +299,8 @@ services:
       USAGE_TIMEZONE: ${USAGE_TIMEZONE:-Asia/Seoul}
       # 챗봇 화면 맨 위에 띄우는 안내 문장. 공개 데모에서는 「실제 개인정보를 넣지 마세요」를 띄운다. 비우면 띄우지 않는다
       DEMO_NOTICE: ${DEMO_NOTICE:-}
+      # 관리자가 등록한 API 도구가 부를 수 있는 호스트(쉼표로 여럿). 기본값을 두지 않는다 — 비면 등록 도구는 「시스템 오류」
+      TOOL_ALLOWED_HOSTS: ${TOOL_ALLOWED_HOSTS:-}
       # 사설 · 내부 주소로 가도 되는 호스트(도구 호출 · 이미지 대신 받기 · 웹 콘텐츠 공통). 운영에서는 비워 둔다 — 비면 사설 주소로는 아무 데도 가지 않는다
       FETCH_PRIVATE_HOSTS: ${FETCH_PRIVATE_HOSTS:-}
       # 이미지 대신 받기(/v1/media)를 고객 주소마다 1분에 몇 번까지(대화 API 와 따로 센다). 목록 하나에 이미지가 20장일 수 있다
