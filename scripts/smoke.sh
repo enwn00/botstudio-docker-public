@@ -118,6 +118,20 @@ else
   [ "$sheet" = "('판교점 이용 안내', 'sheet', True)" ] && ok "웹 콘텐츠 — 고른 지점의 이용 안내 시트(붙여 넣은 HTML 을 정리한 본문)" || bad "고른 뒤 웹 콘텐츠 시트가 오지 않았습니다(${sheet:-없음} · $code)"
   case "$body" in *trackPage*) bad "웹 콘텐츠 본문에 붙여 넣은 HTML 의 스크립트가 남았습니다" ;; *) ok "웹 콘텐츠 본문에 스크립트가 남지 않음" ;; esac
 fi
+# 입력 폼 — 처음 데이터의 「입주 상담 신청」(상위값 연동 · 동의 · 주소 · 날짜 · 마스킹). 가린 항목의 원문은 응답에 없어야 한다. 그 전의 데이터면 건너뛴다
+call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'; movein="$(json "d['sessionId']")"
+call POST "$CHAT/runtime/v1/sessions/$movein/input" '{"type":"text","text":"입주 상담 받고 싶어요"}'
+if [ "$(json "[m for m in d['messages'] if m['type']=='form'][-1]['title']")" != "입주 상담 신청" ]; then
+  echo "  건너뜀  「입주 상담 신청」이 없는 릴리스입니다(demo:catch-up 이나 처음 데이터로 되돌린 뒤에 봅니다)"
+else
+  visit="$(python3 -I -c 'import datetime; print((datetime.date.today()+datetime.timedelta(days=5)).isoformat())')"
+  call POST "$CHAT/runtime/v1/sessions/$movein/input" "{\"type\":\"form\",\"values\":{\"space\":\"room\",\"space_size\":\"room_4\",\"company\":\"스모크\",\"applicant\":\"김스모\",\"contact\":\"01077778888\",\"branch\":\"강남점\",\"visit_date\":\"$visit\",\"mail_addr\":\"서울시 중구 세종대로 110\",\"mail_addr_detail\":\"9층\",\"agree\":\"예\"}}"
+  case "$body" in
+    *김스모*|*77778888*|*"세종대로 110"*) bad "입력 폼 — 가린 항목의 원문이 응답에 남았습니다" ;;
+    *"김*모"*) ok "입력 폼 — 상위값 연동 · 동의 · 주소 · 날짜를 내고 끝까지, 가린 항목(이름 · 연락처 · 주소)은 응답에 가린 값만" ;;
+    *) bad "입력 폼을 끝까지 내지 못했습니다($code · $(json "[m for m in d['messages'] if m['type']=='form'][-1].get('errors')"))" ;;
+  esac
+fi
 # 이미지 대신 받기는 실행 서비스가 서명한 주소만 — 두 화면의 경로 모두 실행 서비스의 서명 검사까지 닿는다
 call GET "$CHAT/runtime/v1/media?u=aHR0cHM6Ly9leGFtcGxlLnRlc3QvYS5wbmc&s=00000000000000000000000000000000"
 [ "$code" = "404" ] && [ -n "$(json "d['message']")" ] && ok "이미지 대신 받기 — 서명이 틀린 주소는 받지 않음(챗봇 경로 404)" || bad "서명이 틀린 이미지 주소를 받았거나 실행 서비스에 닿지 않습니다($code)"

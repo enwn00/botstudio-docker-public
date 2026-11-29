@@ -115,7 +115,7 @@ printf '%s' "$design" | docker compose exec -T runtime node --input-type=module 
   process.exit(failed ? 1 : 0);
 ' || failed=1
 
-echo "3. 두 화면에 같이 둔 그리기 · 판정(chat ↔ admin src/components/rich, src/lib/cond.ts)"
+echo "3. 두 화면에 같이 둔 그리기 · 판정(chat ↔ admin src/components/rich · form, src/lib/cond.ts)"
 if [[ ! -f "$ROOT/botstudio-chat/src/lib/cond.ts" ]]; then
   echo "   ✗ cond.ts — 고객 채팅창에 보이는 조건 판정 사본이 없습니다"
   failed=1
@@ -126,19 +126,22 @@ else
   echo "$difference" | sed 's/^/       /'
   failed=1
 fi
-CHAT_RICH="$ROOT/botstudio-chat/src/components/rich"
-ADMIN_RICH="$ROOT/botstudio-admin/src/components/rich"
-for name in $( (ls "$CHAT_RICH" 2>/dev/null; ls "$ADMIN_RICH" 2>/dev/null) | sort -u ); do
-  if [[ ! -f "$CHAT_RICH/$name" || ! -f "$ADMIN_RICH/$name" ]]; then
-    echo "   ✗ $name — 한쪽에 파일이 없습니다"
-    failed=1
-  elif difference=$(diff "$CHAT_RICH/$name" "$ADMIN_RICH/$name"); then
-    echo "   ✓ $name"
-  else
-    echo "   ✗ $name — 다릅니다(왼쪽 chat, 오른쪽 admin):"
-    echo "$difference" | sed 's/^/       /'
-    failed=1
-  fi
+# 그리기 부품 — rich(정리된 나무 · 목록 · 웹 콘텐츠)와 form(입력 폼 카드)
+for dir in rich form; do
+  CHAT_DIR="$ROOT/botstudio-chat/src/components/$dir"
+  ADMIN_DIR="$ROOT/botstudio-admin/src/components/$dir"
+  for name in $( (ls "$CHAT_DIR" 2>/dev/null; ls "$ADMIN_DIR" 2>/dev/null) | sort -u ); do
+    if [[ ! -f "$CHAT_DIR/$name" || ! -f "$ADMIN_DIR/$name" ]]; then
+      echo "   ✗ $dir/$name — 한쪽에 파일이 없습니다"
+      failed=1
+    elif difference=$(diff "$CHAT_DIR/$name" "$ADMIN_DIR/$name"); then
+      echo "   ✓ $dir/$name"
+    else
+      echo "   ✗ $dir/$name — 다릅니다(왼쪽 chat, 오른쪽 admin):"
+      echo "$difference" | sed 's/^/       /'
+      failed=1
+    fi
+  done
 done
 
 if [[ $failed -ne 0 ]]; then
