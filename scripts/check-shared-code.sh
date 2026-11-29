@@ -84,7 +84,7 @@ design=$(docker compose exec -T api php -r '
 ')
 printf '%s' "$design" | docker compose exec -T runtime node --input-type=module -e '
   import { readFileSync } from "node:fs";
-  import { PARTS, TYPES } from "./src/engine/catalog.ts";
+  import { PARTS, SAMPLE_TOOLS, TYPES } from "./src/engine/catalog.ts";
   import { SYSTEM_ENTITIES } from "./src/engine/nlu.ts";
   import { FLOW_KINDS } from "./src/snapshot.ts";
   import { LIST_LAYOUTS, LIST_LIMITS } from "./src/engine/list.ts";
@@ -93,7 +93,7 @@ printf '%s' "$design" | docker compose exec -T runtime node --input-type=module 
 
   const design = JSON.parse(readFileSync(0, "utf8"));
   const runtime = {
-    parts: Object.fromEntries(PARTS.map((part) => [part.id, part.inputs.filter((input) => input.req).map((input) => input.label)])),
+    parts: Object.fromEntries([...PARTS, ...SAMPLE_TOOLS].map((part) => [part.id, part.inputs.filter((input) => input.req).map((input) => input.label)])),
     systemEntities: SYSTEM_ENTITIES.map((entity) => entity.id),
     flowKinds: FLOW_KINDS,
     nodeTypes: Object.keys(TYPES),
