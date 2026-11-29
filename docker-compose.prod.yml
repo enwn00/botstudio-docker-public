@@ -57,7 +57,8 @@ x-api-environment: &api-environment
   DB_USERNAME: botstudio
   DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 .env.prod 에 넣어 주세요}
   CACHE_STORE: database
-  SESSION_DRIVER: array
+  # 관리자 로그인이 요청 사이에 이어지도록 세션을 DB(sessions 표)에 둔다 — array 면 로그인 직후 다음 요청이 401 이 된다
+  SESSION_DRIVER: database
   QUEUE_CONNECTION: sync
   RUNTIME_URL: http://runtime:3000
   INTERNAL_SECRET: ${INTERNAL_SECRET:?INTERNAL_SECRET 을 .env.prod 에 넣어 주세요}
@@ -176,6 +177,8 @@ services:
     environment:
       <<: *api-environment
       DEMO_READ_ONLY: "true"
+      # 읽기 전용 데모는 로그인이 없고 DB 에 쓰지 않는다 — 세션을 저장하지 않는다
+      SESSION_DRIVER: array
       # 로그인 없이 열어 두는 곳이라 주소마다 1분에 받는 요청 수를 제한한다
       DEMO_RATE_LIMIT_PER_MINUTE: ${DEMO_RATE_LIMIT_PER_MINUTE:-120}
       # 호출 수를 세는 곳도 DB 가 아니라 컨테이너 안의 파일로 둔다 — 이 인스턴스는 DB 에 아무것도 쓰지 않는다
