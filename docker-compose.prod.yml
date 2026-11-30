@@ -337,6 +337,15 @@ services:
       MEDIA_RATE_LIMIT_PER_MINUTE: ${MEDIA_RATE_LIMIT_PER_MINUTE:-300}
       # 웹 콘텐츠가 주소로 가져올 수 있는 호스트(쉼표로 여럿). 비우면 공인 주소 어디든 — 바깥 사이트를 정해 둔 곳으로 좁히고 싶을 때 넣는다
       WEB_ALLOWED_HOSTS: ${WEB_ALLOWED_HOSTS:-}
+      # 대화 알림 — 새 대화 · 상담사 연결을 운영자의 메신저로(슬랙 Incoming Webhook 처럼 {"text"} 를 받는 주소). 비우면 끔.
+      # 봇 이름 · 시각 · 대화 번호 앞 6자리만 가고 고객이 쓴 말 · 주소는 가지 않는다. 주소는 비밀이라 .env.prod 에만 둔다
+      NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}
+      # 알릴 봇 id(쉼표로 여럿, 비우면 전부) · 알릴 일(start · handoff, 비우면 둘 다)
+      NOTIFY_BOTS: ${NOTIFY_BOTS:-}
+      NOTIFY_EVENTS: ${NOTIFY_EVENTS:-}
+      # 같은 고객 주소가 이 시간(분) 안에 다시 시작한 대화는 알리지 않음(새로 고침마다 울리지 않게) · 한 시간에 보낼 최대 수
+      NOTIFY_QUIET_MINUTES: ${NOTIFY_QUIET_MINUTES:-30}
+      NOTIFY_PER_HOUR: ${NOTIFY_PER_HOUR:-30}
     networks: [app, runtime-data]
     depends_on:
       runtime-db:
