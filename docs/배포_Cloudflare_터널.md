@@ -271,6 +271,10 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod --profile demo --
 | `FETCH_PRIVATE_HOSTS` | 비움 | 서버가 사설 · 내부 주소로 가도 되는 호스트. 운영에서는 비워 둡니다(개발용 구성만 이 컴퓨터의 목업을 엽니다) |
 | `WEB_ALLOWED_HOSTS` | 비움 | 웹 콘텐츠 노드가 주소로 가져올 수 있는 호스트. 비우면 공인 주소 어디든(관리자가 노드에 정한 주소) — 가져올 사이트를 정해 둔 곳으로 좁히고 싶을 때만 넣습니다 |
 
+| `NOTIFY_WEBHOOK_URL` | 비움 | 대화 알림을 받을 주소(슬랙 Incoming Webhook 등). 새 대화 · 상담사 연결 때 봇 이름 · 시각 · 대화 번호 앞 6자리만 보냅니다(고객이 쓴 말 · 주소는 보내지 않음). 비우면 알리지 않습니다. 비밀이라 `.env.prod` 에만 둡니다 |
+| `NOTIFY_BOTS` · `NOTIFY_EVENTS` | 비움 · 비움 | 알릴 봇 id(비우면 전부) · 알릴 일(`start` · `handoff`, 비우면 둘 다) |
+| `NOTIFY_QUIET_MINUTES` · `NOTIFY_PER_HOUR` | 30 · 30 | 같은 주소가 이 시간(분) 안에 다시 시작한 대화는 알리지 않음(새로 고침마다 울리지 않게) · 한 시간에 보낼 최대 수 |
+
 상한에 닿아도 시나리오 · 간편 답변 · 상담사 연결은 그대로 됩니다. 오늘 쓴 양은 `scripts/prod.sh usage` 로 봅니다.
 
 ## 8. 공개 전에 남은 일
