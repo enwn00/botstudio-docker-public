@@ -132,15 +132,29 @@ else
     *) bad "입력 폼을 끝까지 내지 못했습니다($code · $(json "[m for m in d['messages'] if m['type']=='form'][-1].get('errors')"))" ;;
   esac
 fi
-# 입력 폼의 제출 시 검증 — 처음 데이터의 「쿠폰 등록」(예시 API 도구 · 흉내 응답). 실패 문구가 항목 아래에 남고, 맞는 쿠폰이면 응답 값으로 안내한다
+# 입력 폼의 API 선택지와 제출 시 검증 — 처음 데이터의 「쿠폰 등록」(예시 API 도구 · 흉내 응답).
+# 지역 → 지점을 예시 API 로 불러오고(0건 · 오류 지역 포함), 실패 문구가 항목 아래에 남고, 맞는 쿠폰이면 응답 값으로 안내한다
 call POST "$CHAT/runtime/v1/bots/$BOT/sessions" '{}'; coupon="$(json "d['sessionId']")"
 call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"text","text":"쿠폰 등록할게요"}'
 if [ "$(json "[m for m in d['messages'] if m['type']=='form'][-1]['title']")" != "쿠폰 등록" ]; then
   echo "  건너뜀  「쿠폰 등록」이 없는 릴리스입니다(demo:catch-up 이나 처음 데이터로 되돌린 뒤에 봅니다)"
 else
-  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form","values":{"coupon_code":"USED10","coupon_branch":"GN"}}'
+  remote() { json "([m for m in d['messages'] if m['type']=='form'][-1].get('remote') or {}).get('$1', {}).get('$2', '')"; }
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form_options","field":"coupon_region","values":{}}'
+  regions="$(json "len(([m for m in d['messages'] if m['type']=='form'][-1].get('remote') or {}).get('coupon_region', {}).get('choices') or [])")"
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form_options","field":"coupon_branch","values":{"coupon_region":"SEOUL"}}'
+  seoul="$(json "','.join(c['value'] for c in ([m for m in d['messages'] if m['type']=='form'][-1].get('remote') or {}).get('coupon_branch', {}).get('choices') or [])")"
+  if [ "$regions" = "5" ] && [ "$seoul" = "GN,SS" ]; then ok "입력 폼 API 선택지 — 지역 5개, 서울을 고르면 지점 강남점 · 성수점"
+  else bad "API 선택지가 기대대로 돌지 않았습니다($code · 지역 ${regions:-?}개 · 서울 지점 ${seoul:-없음})"; fi
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form_options","field":"coupon_branch","values":{"coupon_region":"JEJU"}}'
+  jeju="$(remote coupon_branch state)"
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form_options","field":"coupon_branch","values":{"coupon_region":"ERROR"}}'
+  broken="$(remote coupon_branch state)"
+  if [ "$jeju|$broken" = "empty|error" ]; then ok "입력 폼 API 선택지 — 지점 없는 지역은 0건, 점검 중 지역은 오류"
+  else bad "API 선택지의 0건 · 오류가 기대와 다릅니다(제주: ${jeju:-?} · 점검 중: ${broken:-?})"; fi
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form","values":{"coupon_code":"USED10","coupon_region":"SEOUL","coupon_branch":"GN"}}'
   used="$(json "[m for m in d['messages'] if m['type']=='form'][-1]['errors'].get('coupon_code','')")"
-  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form","values":{"coupon_code":"WELCOME20","coupon_branch":"GN"}}'
+  call POST "$CHAT/runtime/v1/sessions/$coupon/input" '{"type":"form","values":{"coupon_code":"WELCOME20","coupon_region":"SEOUL","coupon_branch":"GN"}}'
   case "$used|$body" in
     이미\ 사용한*"첫 달 이용료 20% 할인"*) ok "입력 폼 제출 시 검증 — 업무 실패 문구는 항목 아래, 통과하면 응답 값(쿠폰 이름)으로 안내" ;;
     *) bad "제출 시 검증이 기대대로 돌지 않았습니다($code · 실패 문구: $used)" ;;
