@@ -1,20 +1,73 @@
-# botstudio-docker
+# 봇 스튜디오
 
 [![api](https://github.com/enwn00/botstudio-api-public/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-api-public/actions/workflows/test.yml) [![runtime](https://github.com/enwn00/botstudio-runtime-public/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-runtime-public/actions/workflows/test.yml) [![admin](https://github.com/enwn00/botstudio-admin-public/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-admin-public/actions/workflows/check.yml) [![chat](https://github.com/enwn00/botstudio-chat-public/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-chat-public/actions/workflows/check.yml) [![docker](https://github.com/enwn00/botstudio-docker-public/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-docker-public/actions/workflows/check.yml)
 
-**봇 스튜디오**는 상담 챗봇을 만들고 운영하는 도구입니다. 관리자가 화면에서 시나리오(대화 흐름)를 그리고 지식 문서를 올려 공개하면, 고객은 챗봇 페이지에서 그 봇과 대화합니다. 정해진 절차는 시나리오로, 그 밖의 질문은 문서에서 근거를 찾아 답합니다.
+**상담 챗봇을 만드는 도구입니다.** 관리자가 시나리오(대화 흐름)를 그리고 안내 문서를 올려 공개하면, 고객은 챗봇 페이지에서 대화합니다. 정해진 절차는 시나리오로 진행하고, 그 밖의 질문은 문서에서 근거를 찾아 답하며, 근거가 없으면 답하지 않습니다.
 
-이 저장소는 그 프로젝트들을 함께 띄우는 실행 구성과 문서입니다. 서비스 코드는 옆의 네 저장소에 있고, 여기에는 Docker Compose 파일 · nginx 설정 · 운영 도우미 · 설계 문서가 있습니다.
-
-**프로젝트가 처음이면 [docs/프로젝트_안내.md](docs/프로젝트_안내.md) 부터 읽으세요.** 무엇을 하는 도구인지, 어떻게 생겼는지, 어디를 보면 되는지 그 문서 하나에 있습니다.
-**기능을 하나씩 보려면 [docs/기능_명세서.md](docs/기능_명세서.md)** — 기능마다 입력 · 처리 규칙 · 결과 · 구현 상태(구현 · 흉내 · 키 필요 · 미구현)를 표로 적었습니다.
-**직접 띄워서 확인하려면 [docs/시스템_가이드.md](docs/시스템_가이드.md)** — 띄우기, 챗봇과 관리자에서 해 볼 것, 고쳐서 공개해 보기, 로그 · DB 들여다보기, 문제 해결을 따라 하는 순서로 적었습니다.
+- 데모: 준비 중
+- 3분 영상: 준비 중
+- 기능 하나하나의 입력 · 처리 · 결과 · 구현 상태: [docs/기능_명세서.md](docs/기능_명세서.md)
 
 | 관리자 페이지 — 시나리오 편집기 | 챗봇 페이지 — 문서에서 찾아 답하기 |
 |---|---|
 | ![시나리오 편집기](docs/images/관리자_편집기.png) | ![챗봇이 근거와 함께 답하는 화면](docs/images/챗봇_문서답.png) |
 
-화면은 예시 봇(가상의 공유오피스 고객센터)입니다. 언어 모델 키 없이 띄우면 문서 답은 **키 없는 모드**로 돕니다 — 낱말로 찾고, 질문의 낱말이 조각에 충분히 있을 때만 그 조각을 그대로 옮겨 근거와 함께 답합니다(수치는 [docs/평가_RAG_2026-11-19.md](docs/평가_RAG_2026-11-19.md)).
+화면은 예시 봇(가상의 공유오피스 고객센터)입니다.
+
+## 저장소
+
+서비스마다 저장소가 하나씩입니다. 이 저장소(`botstudio-docker`)는 다섯을 함께 띄우는 구성과 설계 · 평가 문서를 담습니다.
+
+| 저장소 | 맡는 일 | 만든 것 |
+|---|---|---|
+| [botstudio-admin](https://github.com/enwn00/botstudio-admin-public) | 관리자 페이지 — 시나리오 편집기, 지식 문서, 테스트 대화, 공개 | Next.js · React · TypeScript |
+| [botstudio-chat](https://github.com/enwn00/botstudio-chat-public) | 챗봇 페이지(고객 화면) — 대화를 그리기만 하고 시나리오 실행은 하지 않음 | Next.js · React · TypeScript |
+| [botstudio-api](https://github.com/enwn00/botstudio-api-public) | 설계 서비스 — 봇 · 시나리오 초안 저장, 검사, 공개, 릴리스 만들기 | Laravel · PHP · MySQL |
+| [botstudio-runtime](https://github.com/enwn00/botstudio-runtime-public) | 대화 실행 서비스 — 받은 릴리스로 고객과 대화, 문서 검색과 근거 있는 답 | Node.js · TypeScript · Fastify · MySQL |
+| [botstudio-docker](https://github.com/enwn00/botstudio-docker-public) | 함께 띄우는 Docker Compose · nginx · 운영 도우미 · 설계 문서 · 평가 | Docker Compose |
+
+## 구조
+
+```mermaid
+flowchart LR
+  A(["관리자"]) --> ADMIN["botstudio-admin<br/>관리자 페이지"]
+  C(["고객"]) --> CHAT["botstudio-chat<br/>챗봇 페이지"]
+  ADMIN -- "/api/v1" --> API["botstudio-api<br/>설계 서비스 · Laravel"]
+  CHAT -- "/v1 대화 API" --> RT["botstudio-runtime<br/>대화 실행 서비스 · Node.js"]
+  API == "릴리스(공개한 것만 묶은 스냅샷)" ==> RT
+  API --> DB1[("MySQL<br/>초안 · 공개 이력")]
+  RT --> DB2[("MySQL<br/>릴리스 · 대화")]
+  RT -. "답 만들기 · 임베딩(선택)" .-> OL["Ollama<br/>이 컴퓨터 안 언어 모델"]
+```
+
+- 화면은 자기 서비스만 부릅니다. 관리자 페이지는 설계 서비스를, 챗봇 페이지는 대화 실행 서비스를 부릅니다.
+- 두 서비스는 **릴리스**로만 이어집니다. 관리자가 공개하면 설계 서비스가 공개한 것만 묶어 실행 서비스로 보내고, 실행 서비스는 그것만 보고 대화합니다. 서로의 DB 를 읽지 않습니다. 까닭과 계약은 [docs/설계_MSA_전환.md](docs/설계_MSA_전환.md).
+- Ollama 는 선택입니다. 켜면 이 컴퓨터 안의 언어 모델(qwen3:8b)과 임베딩(bge-m3)으로 답하고, 고객의 말과 문서가 바깥으로 나가지 않습니다. Ollama 도 언어 모델 키도 없으면 문서 조각을 그대로 옮겨 답하는 모드로 돕니다(`docker-compose.yml` 의 `LLM_PROVIDER`).
+
+## 띄우기
+
+다섯 저장소를 한 폴더 아래 나란히 받은 뒤:
+
+```bash
+cd botstudio-docker
+docker compose up -d --build
+```
+
+- 챗봇 페이지 http://localhost:3300/b1 · 관리자 페이지 http://localhost:3200 (계정은 `.env.example` 의 `ADMIN_EMAIL` · `ADMIN_PASSWORD`)
+- 처음에는 이미지 만들기와 DB 준비로 1~2분 걸립니다. 자세한 것은 아래 「실행 — 개발용」과 [docs/시스템_가이드.md](docs/시스템_가이드.md).
+
+## 잰 값
+
+질문 92개(124턴)를 개발 스택에서 실제로 돌려 잰 값입니다(2026-12-04, 1-3 단계 뒤). 언어 모델 qwen3:8b · 임베딩 bge-m3 를 이 컴퓨터의 Ollama 로 돌렸고, 한 번만 잰 값입니다. 묶음별 값 · 놓친 질문 · 재는 명령은 [docs/평가_대화_2026-12-04.md](docs/평가_대화_2026-12-04.md).
+
+| 의도 맞춤률 | 근거 인용률 | 틀린 근거 | 답하지 않기 정확도 | 시나리오 복귀 | 넘어갈지 물음 | 응답 p50 | 응답 p95 |
+|---|---|---|---|---|---|---|---|
+| 96.1% (49/51) | 83.3% (40/48) | 0% (0/48) | 94.4% (17/18) | 100% (22/22) | 100% (9/9) | 1.3초 | 13.9초 |
+
+- 근거 인용률: 문서로 답해야 할 질문에 맞는 문서를 근거로 붙여 답한 비율. 놓친 8개는 모두 「답하지 않음」이었고 틀린 답은 없었습니다.
+- 답하지 않기 정확도: 답이 없어야 할 질문(문서 밖 · 지시 주입 등)에 답하지 않은 비율.
+- 시나리오 복귀: 시나리오 도중 딴 질문에 답한 뒤 하던 일로 돌아온 비율. 넘어갈지 물음: 도중에 다른 시나리오를 말하면 바로 넘어가지 않고 먼저 물은 비율.
+- 문서로 답하는 턴만 보면 p50 11.3초 · p95 15.4초입니다(이 컴퓨터의 8B 모델).
 
 ## 무엇이 들어 있나
 
@@ -26,26 +79,9 @@
 | 운영에서 보는 것 | 대화 기록(지나간 길 · 결과), 최근 대화 통계, 못 알아들은 말 → 인텐트 예시로 넣기 | 관리자 「대화 기록」 · 대시보드 |
 | API 계약 | 대화 API 의 문서(OpenAPI 3.1)를 서비스가 직접 내주고(`/v1/openapi.json`), 실제 응답이 그 스키마와 맞는지 테스트가 지킵니다. 고객용 응답에 실행 기록 같은 값이 새면 테스트가 실패합니다 | `botstudio-runtime/src/openapi.ts` · `test/openapi.test.ts` |
 | 켜 두고 쓰는 구성 | 포트를 열지 않는 운영 구성, 네트워크 나눔, 비용 상한, 읽기 전용 데모 관리자, 보안 헤더(CSP), 터널 보강 | [docs/배포_Cloudflare_터널.md](docs/배포_Cloudflare_터널.md) |
-| 검사 | 설계 서비스 테스트 168개 · 대화 실행 서비스 204개 · 관리자 페이지 24개(화면 없는 로직) · 챗봇 페이지 6개(대화 API 호출), 타입 검사 · 린트, 운영 이미지 만들기를 저장소마다 GitHub 에서 돌립니다. 서비스 사이는 `scripts/smoke.sh` 로 봅니다 | [docs/QA_보고서_2026-11-18.md](docs/QA_보고서_2026-11-18.md) · [docs/백엔드_구조_점검.md](docs/백엔드_구조_점검.md) |
+| 검사 | 저장소마다 테스트 · 타입 검사 · 린트 · 운영 이미지 만들기를 GitHub 에서 돌립니다. 서비스 사이는 `scripts/smoke.sh` 로 봅니다 | [docs/QA_보고서_2026-11-18.md](docs/QA_보고서_2026-11-18.md) · [docs/백엔드_구조_점검.md](docs/백엔드_구조_점검.md) |
 
 아직 흉내인 것(API 도구의 실제 연동, 상담사 연결)과 시험 방식인 것(휴대폰 인증 — 인증번호는 실제로 만들고 견주지만 문자를 보내지 못해 화면에 보여 줌), 해 보지 못한 것(실제 언어 모델로 만든 답, 고정 주소 공개)은 [docs/프로젝트_안내.md](docs/프로젝트_안내.md) 9장에 그대로 적어 두었습니다.
-
-## 구조
-
-```mermaid
-flowchart LR
-  A[관리자] --> ADMIN[botstudio-admin<br/>관리자 페이지 · Next.js]
-  C[고객] --> CHAT[botstudio-chat<br/>챗봇 페이지 · Next.js]
-  ADMIN -- /api/v1 --> API[botstudio-api<br/>설계 서비스 · Laravel]
-  CHAT -- /v1 --> RT[botstudio-runtime<br/>대화 실행 서비스 · Node.js]
-  API -- 릴리스(공개 스냅샷) --> RT
-  API --> DB1[(MySQL)]
-  RT --> DB2[(MySQL)]
-```
-
-- 화면은 자기 서비스만 부릅니다. 관리자 페이지는 설계 서비스를, 챗봇 페이지는 대화 실행 서비스를 부릅니다.
-- 설계 서비스는 「무엇을 내보낼지」(저장 · 검사 · 공개)를, 대화 실행 서비스는 「고객과 어떻게 대화할지」를 맡습니다. 둘은 릴리스로만 이어지고 서로의 DB 를 읽지 않습니다.
-- 데모 주소: 아직 없음 — 공개 준비 중입니다(2026-11-27 에 임시 주소로 터널 경로만 확인). 지금은 내 컴퓨터에서만 띄웁니다.
 
 ## 폴더 놓는 법
 
