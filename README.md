@@ -1,5 +1,7 @@
 # botstudio-docker
 
+[![api](https://github.com/enwn00/botstudio-api-public/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-api-public/actions/workflows/test.yml) [![runtime](https://github.com/enwn00/botstudio-runtime-public/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-runtime-public/actions/workflows/test.yml) [![admin](https://github.com/enwn00/botstudio-admin-public/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-admin-public/actions/workflows/check.yml) [![chat](https://github.com/enwn00/botstudio-chat-public/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-chat-public/actions/workflows/check.yml) [![docker](https://github.com/enwn00/botstudio-docker-public/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/enwn00/botstudio-docker-public/actions/workflows/check.yml)
+
 **봇 스튜디오**는 상담 챗봇을 만들고 운영하는 도구입니다. 관리자가 화면에서 시나리오(대화 흐름)를 그리고 지식 문서를 올려 공개하면, 고객은 챗봇 페이지에서 그 봇과 대화합니다. 정해진 절차는 시나리오로, 그 밖의 질문은 문서에서 근거를 찾아 답합니다.
 
 이 저장소는 그 프로젝트들을 함께 띄우는 실행 구성과 문서입니다. 서비스 코드는 옆의 네 저장소에 있고, 여기에는 Docker Compose 파일 · nginx 설정 · 운영 도우미 · 설계 문서가 있습니다.
