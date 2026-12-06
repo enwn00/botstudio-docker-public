@@ -1,0 +1,1497 @@
+[
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "한국 시장 대상이에요",
+  "expect": "국내",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "국내",
+    "score": 0.494809549157445
+   },
+   {
+    "label": "리테일(쿠팡애즈)",
+    "score": 0.44618684820033777
+   }
+  ],
+  "ms": 78
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "미국 소비자 상대로요",
+  "expect": "해외",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "국내",
+    "score": 0.5209903060267141
+   },
+   {
+    "label": "해외",
+    "score": 0.4890748736686666
+   }
+  ],
+  "ms": 105
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "동남아 진출용이요",
+  "expect": "해외",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "해외",
+    "score": 0.469634364541392
+   },
+   {
+    "label": "국내",
+    "score": 0.46103417521280765
+   }
+  ],
+  "ms": 75
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "저희도 대행사예요",
+  "expect": "재대행",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "매체&제휴",
+    "score": 0.5575431687998927
+   },
+   {
+    "label": "재대행",
+    "score": 0.5261053442356117
+   }
+  ],
+  "ms": 74
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "매체사랑 제휴하고 싶어요",
+  "expect": "매체&제휴",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "매체&제휴",
+    "score": 0.6997752747237029
+   },
+   {
+    "label": "재대행",
+    "score": 0.49256380768126407
+   }
+  ],
+  "ms": 153
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "쿠팡 광고 돌리려고요",
+  "expect": "리테일(쿠팡애즈)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "리테일(쿠팡애즈)",
+    "score": 0.5204395815738406
+   },
+   {
+    "label": "국내",
+    "score": 0.424576017420757
+   }
+  ],
+  "ms": 159
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "스마트스토어 광고요",
+  "expect": "리테일(쿠팡애즈)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "매체&제휴",
+    "score": 0.43750895079306146
+   },
+   {
+    "label": "리테일(쿠팡애즈)",
+    "score": 0.42070569146354014
+   }
+  ],
+  "ms": 135
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "수수료가 얼마예요",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "포트폴리오 보여 주세요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "국내",
+    "score": 0.48801743608101145
+   },
+   {
+    "label": "해외",
+    "score": 0.4723217312806069
+   }
+  ],
+  "ms": 179
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 분야",
+  "text": "점심 뭐 먹지",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "국내",
+    "score": 0.4508670301004507
+   },
+   {
+    "label": "해외",
+    "score": 0.3824741630161287
+   }
+  ],
+  "ms": 199
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "브랜드 알리고 싶어요",
+  "expect": "인지도",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "인지도",
+    "score": 0.4984600048178814
+   },
+   {
+    "label": "앱 설치",
+    "score": 0.4870144981481624
+   }
+  ],
+  "ms": 86
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "앱 다운로드 늘리기",
+  "expect": "앱 설치",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "앱 설치",
+    "score": 0.7700710944561204
+   },
+   {
+    "label": "매출(구매)",
+    "score": 0.49014377163904166
+   }
+  ],
+  "ms": 209
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "앱 깔게 하는 거요",
+  "expect": "앱 설치",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "앱 설치",
+    "score": 0.7879114578215786
+   },
+   {
+    "label": "인지도",
+    "score": 0.4591431494971078
+   }
+  ],
+  "ms": 85
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "판매 늘리는 거요",
+  "expect": "매출(구매)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "매출(구매)",
+    "score": 0.6414789288350721
+   },
+   {
+    "label": "앱 설치",
+    "score": 0.5030666348342437
+   }
+  ],
+  "ms": 106
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "구매 전환이요",
+  "expect": "매출(구매)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "매출(구매)",
+    "score": 0.6624194017607654
+   },
+   {
+    "label": "앱 설치",
+    "score": 0.5315022020504543
+   }
+  ],
+  "ms": 93
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "회원가입 많이 받기",
+  "expect": "리드(문의 · 가입)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "리드(문의 · 가입)",
+    "score": 0.6005400850112512
+   },
+   {
+    "label": "앱 설치",
+    "score": 0.5463852567983718
+   }
+  ],
+  "ms": 135
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "상담 신청 늘리고 싶어요",
+  "expect": "리드(문의 · 가입)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "리드(문의 · 가입)",
+    "score": 0.554914728688898
+   },
+   {
+    "label": "앱 설치",
+    "score": 0.5351471809141638
+   }
+  ],
+  "ms": 161
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "예산이 얼마 필요해요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "앱 설치",
+    "score": 0.4517838111414614
+   },
+   {
+    "label": "매출(구매)",
+    "score": 0.4266890685126131
+   }
+  ],
+  "ms": 162
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "대표님 연락처요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "리드(문의 · 가입)",
+    "score": 0.5470898463193824
+   },
+   {
+    "label": "앱 설치",
+    "score": 0.4760550981223457
+   }
+  ],
+  "ms": 97
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "광고 목표",
+  "text": "그냥 다요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "앱 설치",
+    "score": 0.4862927241246829
+   },
+   {
+    "label": "인지도",
+    "score": 0.3896885994316914
+   }
+  ],
+  "ms": 109
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "네 신청할게요",
+  "expect": "상담 신청",
+  "kind": "right",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "short"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "담당자 연결해 주세요",
+  "expect": "상담 신청",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담 신청",
+    "score": 0.599122396551502
+   },
+   {
+    "label": "조건 바꾸기",
+    "score": 0.4940098300560949
+   }
+  ],
+  "ms": 57
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "조건 다시 고를래요",
+  "expect": "조건 바꾸기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "조건 바꾸기",
+    "score": 0.7594910492861084
+   },
+   {
+    "label": "상담 신청",
+    "score": 0.5131107144050203
+   }
+  ],
+  "ms": 90
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "목표를 수정하고 싶어요",
+  "expect": "조건 바꾸기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "조건 바꾸기",
+    "score": 0.7262489455988351
+   },
+   {
+    "label": "상담 신청",
+    "score": 0.5706582203575028
+   }
+  ],
+  "ms": 94
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "이만 마칠게요",
+  "expect": "여기까지",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "여기까지",
+    "score": 0.647015939870397
+   },
+   {
+    "label": "조건 바꾸기",
+    "score": 0.4556725444914059
+   }
+  ],
+  "ms": 84
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "생각해 보고 올게요",
+  "expect": "여기까지",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담 신청",
+    "score": 0.5452712580789763
+   },
+   {
+    "label": "조건 바꾸기",
+    "score": 0.5170191068947385
+   }
+  ],
+  "ms": 100
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "비용은 언제 정해져요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담 신청",
+    "score": 0.47163677124366615
+   },
+   {
+    "label": "조건 바꾸기",
+    "score": 0.41578409008758066
+   }
+  ],
+  "ms": 62
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "사례 더 보여 주세요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담 신청",
+    "score": 0.5616355450005196
+   },
+   {
+    "label": "조건 바꾸기",
+    "score": 0.5424823056967983
+   }
+  ],
+  "ms": 47
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "고마워요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담 신청",
+    "score": 0.49051755510642153
+   },
+   {
+    "label": "여기까지",
+    "score": 0.4669900345024793
+   }
+  ],
+  "ms": 50
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "신청할지",
+  "text": "주소 어디예요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담 신청",
+    "score": 0.5196421012904336
+   },
+   {
+    "label": "여기까지",
+    "score": 0.46693953998109755
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "광고 맡기고 싶어요",
+  "expect": "광고 대행 상담",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "광고 대행 상담",
+    "score": 0.7319881695940023
+   },
+   {
+    "label": "문의 연락처",
+    "score": 0.5763882030422864
+   }
+  ],
+  "ms": 61
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "견적 상담 받을래요",
+  "expect": "광고 대행 상담",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "문의 연락처",
+    "score": 0.6926370680855782
+   },
+   {
+    "label": "광고 대행 상담",
+    "score": 0.6925744924250763
+   }
+  ],
+  "ms": 35
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "다른 회사 성공 사례 보고 싶어요",
+  "expect": "공개 사례 보기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "공개 사례 보기",
+    "score": 0.6565902287814184
+   },
+   {
+    "label": "문의 연락처",
+    "score": 0.512333036403781
+   }
+  ],
+  "ms": 38
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "레퍼런스 보여 주세요",
+  "expect": "공개 사례 보기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "공개 사례 보기",
+    "score": 0.6743770542430049
+   },
+   {
+    "label": "문의 연락처",
+    "score": 0.5677648162885323
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "이메일 주소 알려 주세요",
+  "expect": "문의 연락처",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "문의 연락처",
+    "score": 0.7061763725368686
+   },
+   {
+    "label": "광고 대행 상담",
+    "score": 0.5752705377385354
+   }
+  ],
+  "ms": 37
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "전화번호요",
+  "expect": "문의 연락처",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "문의 연락처",
+    "score": 0.8555845905493276
+   },
+   {
+    "label": "광고 대행 상담",
+    "score": 0.5975520704119478
+   }
+  ],
+  "ms": 35
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "채용 공고 있어요",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "주가가 어때요",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "안녕",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "문의 연락처",
+    "score": 0.4976666291311681
+   },
+   {
+    "label": "광고 대행 상담",
+    "score": 0.39323900014289653
+   }
+  ],
+  "ms": 45
+ },
+ {
+  "bot": "b1fxliwaj0x",
+  "node": "모름 안내",
+  "text": "회사 몇 년 됐어요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "문의 연락처",
+    "score": 0.46719731721165875
+   },
+   {
+    "label": "광고 대행 상담",
+    "score": 0.3952162150762617
+   }
+  ],
+  "ms": 55
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "옷 파는 데요",
+  "expect": "패션몰 A(가상)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.5586018463662212
+   },
+   {
+    "label": "쿠팡 셀러 C(가상)",
+    "score": 0.4561702613409726
+   }
+  ],
+  "ms": 66
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "의류 쇼핑몰",
+  "expect": "패션몰 A(가상)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.65541149689836
+   },
+   {
+    "label": "쿠팡 셀러 C(가상)",
+    "score": 0.4768669794024249
+   }
+  ],
+  "ms": 48
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "금융 쪽이요",
+  "expect": "금융 앱 B(가상)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "금융 앱 B(가상)",
+    "score": 0.6230048854141791
+   },
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.46429372859062523
+   }
+  ],
+  "ms": 40
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "핀테크 앱",
+  "expect": "금융 앱 B(가상)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "금융 앱 B(가상)",
+    "score": 0.6407379724978297
+   },
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.4128786968010963
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "쿠팡에서 파는 셀러",
+  "expect": "쿠팡 셀러 C(가상)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "쿠팡 셀러 C(가상)",
+    "score": 0.7361283398341246
+   },
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.4569373649217783
+   }
+  ],
+  "ms": 41
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "오픈마켓 판매자요",
+  "expect": "쿠팡 셀러 C(가상)",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.50042929766026
+   },
+   {
+    "label": "쿠팡 셀러 C(가상)",
+    "score": 0.4936476572292882
+   }
+  ],
+  "ms": 54
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "전체 다 보여 줘",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "금융 앱 B(가상)",
+    "score": 0.40774226006293274
+   },
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.4007227922495462
+   }
+  ],
+  "ms": 63
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "광고비 얼마 썼어",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.339360496175087
+   },
+   {
+    "label": "금융 앱 B(가상)",
+    "score": 0.3255180654835742
+   }
+  ],
+  "ms": 107
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "새 광고주 등록",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.3947534765378863
+   },
+   {
+    "label": "금융 앱 B(가상)",
+    "score": 0.3815911315169964
+   }
+  ],
+  "ms": 129
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "광고주 고르기",
+  "text": "ㅎㅎ",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "금융 앱 B(가상)",
+    "score": 0.4155897137696154
+   },
+   {
+    "label": "패션몰 A(가상)",
+    "score": 0.3936161748984777
+   }
+  ],
+  "ms": 54
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "하루 전",
+  "expect": "어제",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "어제",
+    "score": 0.8190893458260762
+   },
+   {
+    "label": "지난주",
+    "score": 0.729060742588291
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "일주일치요",
+  "expect": "최근 7일",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "지난주",
+    "score": 0.6178244931530462
+   },
+   {
+    "label": "최근 7일",
+    "score": 0.5797648813227245
+   }
+  ],
+  "ms": 51
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "지난 한 주",
+  "expect": "지난주",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "지난주",
+    "score": 0.8963755029118476
+   },
+   {
+    "label": "최근 7일",
+    "score": 0.8214896116218509
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "저번 주 거",
+  "expect": "지난주",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "지난주",
+    "score": 0.8926923726689867
+   },
+   {
+    "label": "어제",
+    "score": 0.7767040292365912
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "이달 누적",
+  "expect": "이번 달",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "이번 달",
+    "score": 0.7507446461683254
+   },
+   {
+    "label": "최근 7일",
+    "score": 0.650431620527845
+   }
+  ],
+  "ms": 36
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "이번 월",
+  "expect": "이번 달",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "이번 달",
+    "score": 0.9466541098164896
+   },
+   {
+    "label": "지난주",
+    "score": 0.6918657362316831
+   }
+  ],
+  "ms": 44
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "작년 거요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "지난주",
+    "score": 0.6816076920357207
+   },
+   {
+    "label": "어제",
+    "score": 0.6620868532576951
+   }
+  ],
+  "ms": 36
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "분기별로요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "이번 달",
+    "score": 0.48305526815576644
+   },
+   {
+    "label": "최근 7일",
+    "score": 0.4674809054988496
+   }
+  ],
+  "ms": 37
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "시간대별로",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "최근 7일",
+    "score": 0.6026722973106255
+   },
+   {
+    "label": "지난주",
+    "score": 0.5631962977907189
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "기간 고르기",
+  "text": "몰라요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "이번 달",
+    "score": 0.48461351097097727
+   },
+   {
+    "label": "어제",
+    "score": 0.4814909129491093
+   }
+  ],
+  "ms": 50
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "흐름 보여 줘",
+  "expect": "추이 보기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "추이 보기",
+    "score": 0.7396281389541496
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.5465533581289473
+   }
+  ],
+  "ms": 42
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "그래프로 볼래요",
+  "expect": "추이 보기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "추이 보기",
+    "score": 0.6925939356085042
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.4900831085738931
+   }
+  ],
+  "ms": 64
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "변화 보고 싶어",
+  "expect": "추이 보기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "추이 보기",
+    "score": 0.6028536095857719
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.4895523745672106
+   }
+  ],
+  "ms": 76
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "아니 됐어",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.6248899576457769
+   },
+   {
+    "label": "추이 보기",
+    "score": 0.41697015691266504
+   }
+  ],
+  "ms": 98
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "안 봐도 돼요",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "패스",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "추이 보기",
+    "score": 0.5126755607144282
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.48361624585645874
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "원인이 뭐야",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.5199584454158198
+   },
+   {
+    "label": "추이 보기",
+    "score": 0.4750801075411095
+   }
+  ],
+  "ms": 38
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "다른 광고주 볼래",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "추이 보기",
+    "score": 0.5506546817929505
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.3949769710335112
+   }
+  ],
+  "ms": 44
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "엑셀로 줘",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "추이 보기",
+    "score": 0.5663249903435974
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.5089348173460132
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "추이 볼까요",
+  "text": "배고파",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.5116519175935154
+   },
+   {
+    "label": "추이 보기",
+    "score": 0.4243505002785792
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "어제 이상한 거 있나 봐 줘",
+  "expect": "어제 이상 점검",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "어제 이상 점검",
+    "score": 0.7710725077526385
+   },
+   {
+    "label": "성과 조회",
+    "score": 0.43201183624042594
+   }
+  ],
+  "ms": 36
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "이상 징후 체크",
+  "expect": "어제 이상 점검",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "어제 이상 점검",
+    "score": 0.684640896083654
+   },
+   {
+    "label": "성과 조회",
+    "score": 0.5202007500238828
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "성과 확인할래",
+  "expect": "성과 조회",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "성과 조회",
+    "score": 0.8711325590551289
+   },
+   {
+    "label": "어제 이상 점검",
+    "score": 0.6537937824761981
+   }
+  ],
+  "ms": 30
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "실적 보여 줘",
+  "expect": "성과 조회",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "성과 조회",
+    "score": 0.7334543515462285
+   },
+   {
+    "label": "어제 이상 점검",
+    "score": 0.5592407913491224
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "ROAS 조회",
+  "expect": "성과 조회",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "성과 조회",
+    "score": 0.5553079215325265
+   },
+   {
+    "label": "어제 이상 점검",
+    "score": 0.4656814700278699
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "광고비 확인",
+  "expect": "성과 조회",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "성과 조회",
+    "score": 0.5817190365848648
+   },
+   {
+    "label": "어제 이상 점검",
+    "score": 0.5078119833769446
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "보고서 메일로 보내 줘",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "성과 조회",
+    "score": 0.5900358689672982
+   },
+   {
+    "label": "어제 이상 점검",
+    "score": 0.5224219812961745
+   }
+  ],
+  "ms": 38
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "날씨",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "어제 이상 점검",
+    "score": 0.5525525917068085
+   },
+   {
+    "label": "성과 조회",
+    "score": 0.46323660105735287
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "로그아웃",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "어제 이상 점검",
+    "score": 0.557209892232796
+   },
+   {
+    "label": "성과 조회",
+    "score": 0.5012135102161669
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bacvwj1lwpi",
+  "node": "할 수 있는 일",
+  "text": "새 캠페인 만들어 줘",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "어제 이상 점검",
+    "score": 0.49858504002911497
+   },
+   {
+    "label": "성과 조회",
+    "score": 0.44894961253680016
+   }
+  ],
+  "ms": 32
+ }
+]
