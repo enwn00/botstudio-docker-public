@@ -10,6 +10,8 @@
 #      API 도구의 필수 입력, 기본 엔터티, 흐름 종류, 노드 종류, 목록 노드의 상한 · 표시 방식, 웹 콘텐츠 노드의 상한. 2 는 compose 로 api · runtime 이 떠 있어야 한다.
 #   3. 두 화면에 같이 둔 그리기 · 판정 — botstudio-chat 과 botstudio-admin 의 src/components/rich(정리된 나무 · 목록 · 웹 콘텐츠 그리기 · 틀 CSS)와
 #      src/lib/cond.ts(입력 폼의 보이는 조건 판정 — 실행 서비스 src/engine/cond.ts 와도 1번에서 견준다). 통째로 같아야 한다.
+#   4. 첫 화면 안내 카드 규칙 — chat src/lib/firstrun.ts 와 admin src/lib/settings.ts 의 GUIDE_DEFAULTS · guideLines · pickTryItems
+#      (머리 줄 다음의 몸이 같아야 한다)와 isHandoff · isQuestion 한 줄, 기본 문구는 api app/Support/BotSettings.php GUIDE_DEFAULTS 와도 견준다.
 #
 # 쓰는 법(botstudio-docker 폴더에서):  scripts/check-shared-code.sh
 set -euo pipefail
@@ -143,6 +145,46 @@ for dir in rich form; do
     fi
   done
 done
+
+echo "4. 첫 화면 안내 카드 규칙(chat lib/firstrun.ts ↔ admin lib/settings.ts ↔ api BotSettings::GUIDE_DEFAULTS)"
+CHAT_FIRSTRUN="$ROOT/botstudio-chat/src/lib/firstrun.ts"
+ADMIN_SETTINGS="$ADMIN_LIB/settings.ts"
+API_SETTINGS="$ROOT/botstudio-api/app/Support/BotSettings.php"
+# 함수 · 상수의 몸(머리 줄 다음부터 닫는 줄까지) — 돌려주는 타입 이름은 두 화면이 달라도 되므로 머리 줄은 견주지 않는다
+body_of() { awk -v head="$2" 'found && /^}/ { print; exit } found { print } index($0, head) == 1 { found = 1 }' "$1"; }
+line_of() { grep -m1 "^$2" "$1" || true; }
+if [[ ! -f "$CHAT_FIRSTRUN" || ! -f "$ADMIN_SETTINGS" || ! -f "$API_SETTINGS" ]]; then
+  echo "   ✗ 안내 카드 사본 — 세 파일 중 없는 것이 있습니다"
+  failed=1
+else
+  for part in "export const GUIDE_DEFAULTS" "export function guideLines" "export function pickTryItems"; do
+    chat_body=$(body_of "$CHAT_FIRSTRUN" "$part"); admin_body=$(body_of "$ADMIN_SETTINGS" "$part")
+    if [[ -z "$chat_body" ]]; then
+      echo "   ✗ ${part##* } — chat 에서 찾지 못했습니다"; failed=1
+    elif difference=$(diff <(printf '%s\n' "$chat_body") <(printf '%s\n' "$admin_body")); then
+      echo "   ✓ ${part##* }"
+    else
+      echo "   ✗ ${part##* } — 다릅니다(왼쪽 chat, 오른쪽 admin):"; echo "$difference" | sed 's/^/       /'; failed=1
+    fi
+  done
+  for helper in "const isHandoff" "const isQuestion"; do
+    if [[ "$(line_of "$CHAT_FIRSTRUN" "$helper")" == "$(line_of "$ADMIN_SETTINGS" "$helper")" && -n "$(line_of "$CHAT_FIRSTRUN" "$helper")" ]]; then
+      echo "   ✓ ${helper##* }"
+    else
+      echo "   ✗ ${helper##* } — chat 과 admin 이 다릅니다"; failed=1
+    fi
+  done
+  # 기본 문구 — TS 의 key: '값' 과 PHP 의 'key' => '값' 을 key=값 꼴로 바꿔 견준다
+  ts_pairs=$(body_of "$CHAT_FIRSTRUN" "export const GUIDE_DEFAULTS" | sed -nE "s/^ *([a-z]+): (.*),$/\1=\2/p")
+  php_pairs=$(awk '/const GUIDE_DEFAULTS = \[/ { found = 1; next } found && /\];/ { exit } found { print }' "$API_SETTINGS" | sed -nE "s/^ *'([a-z]+)' => (.*),$/\1=\2/p")
+  if [[ -n "$ts_pairs" && "$ts_pairs" == "$php_pairs" ]]; then
+    echo "   ✓ 기본 문구(api BotSettings::GUIDE_DEFAULTS)"
+  else
+    echo "   ✗ 기본 문구 — chat 과 api 가 다릅니다(왼쪽 chat, 오른쪽 api):"
+    diff <(printf '%s\n' "$ts_pairs") <(printf '%s\n' "$php_pairs") | sed 's/^/       /'
+    failed=1
+  fi
+fi
 
 if [[ $failed -ne 0 ]]; then
   echo "어긋난 곳이 있습니다. 한쪽을 고쳤다면 다른 쪽도 같이 고치세요."
