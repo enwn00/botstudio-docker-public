@@ -1,0 +1,1432 @@
+[
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "예약한 날짜를 옮기고 싶어요",
+  "expect": "예약 변경",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.8514590161163689
+   },
+   {
+    "label": "환불 문의",
+    "score": 0.5818686100210376
+   }
+  ],
+  "ms": 29
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "회의실 시간대를 다른 때로 바꿔야 해요",
+  "expect": "예약 변경",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.6613335891322654
+   },
+   {
+    "label": "환불 문의",
+    "score": 0.4908770674529652
+   }
+  ],
+  "ms": 36
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "잡아 둔 일정 수정하려고요",
+  "expect": "예약 변경",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.7804241751822186
+   },
+   {
+    "label": "환불 문의",
+    "score": 0.5624034449724162
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "예약 바꾸는 거요",
+  "expect": "예약 변경",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.9273435723380516
+   },
+   {
+    "label": "환불 문의",
+    "score": 0.6258659478214406
+   }
+  ],
+  "ms": 28
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "돈 돌려받을 수 있나 궁금해서요",
+  "expect": "환불 문의",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "환불 문의",
+    "score": 0.715269840622688
+   },
+   {
+    "label": "예약 변경",
+    "score": 0.5259069553994484
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "결제한 거 취소하고 환불받고 싶어요",
+  "expect": "환불 문의",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "환불 문의",
+    "score": 0.8282904491849346
+   },
+   {
+    "label": "예약 변경",
+    "score": 0.6557469724931677
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "이용권 값 돌려받는 거요",
+  "expect": "환불 문의",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "환불 문의",
+    "score": 0.6452878801582452
+   },
+   {
+    "label": "이용 안내",
+    "score": 0.599504548972516
+   }
+  ],
+  "ms": 29
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "처음이라 어떻게 쓰는지 알려 주세요",
+  "expect": "이용 안내",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "이용 안내",
+    "score": 0.48244193088600484
+   },
+   {
+    "label": "예약 변경",
+    "score": 0.43059689088753034
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "센터 이용 방법이요",
+  "expect": "이용 안내",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "이용 안내",
+    "score": 0.6966792649496786
+   },
+   {
+    "label": "예약 변경",
+    "score": 0.5088735401634203
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "운영 시간이랑 시설 소개요",
+  "expect": "이용 안내",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "이용 안내",
+    "score": 0.633956186517306
+   },
+   {
+    "label": "예약 변경",
+    "score": 0.5030707059892155
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "새로 회의실 예약하고 싶어요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.7430937337294692
+   },
+   {
+    "label": "환불 문의",
+    "score": 0.5531889289970146
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "예약 내역 확인만 하고 싶어요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.7085049269163955
+   },
+   {
+    "label": "환불 문의",
+    "score": 0.6042978566586413
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "영수증 발급받고 싶어요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "환불 문의",
+    "score": 0.6121478304866256
+   },
+   {
+    "label": "이용 안내",
+    "score": 0.5509993247866151
+   }
+  ],
+  "ms": 28
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "주차 등록은 어떻게 해요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.5510925449953401
+   },
+   {
+    "label": "이용 안내",
+    "score": 0.5115936089973233
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "멤버십 연장할래요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "예약 변경",
+    "score": 0.5831976934147136
+   },
+   {
+    "label": "이용 안내",
+    "score": 0.5271798939605895
+   }
+  ],
+  "ms": 28
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "오늘 날씨 어때요",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "상담사랑 이야기할래요",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "handoff"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "와이파이 비밀번호 뭐예요",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "고마워요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "이용 안내",
+    "score": 0.5401150030063939
+   },
+   {
+    "label": "환불 문의",
+    "score": 0.5063110808069977
+   }
+  ],
+  "ms": 31
+ },
+ {
+  "bot": "b1",
+  "node": "메뉴",
+  "text": "택배 받아 줄 수 있어요?",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "네 접수 부탁드려요",
+  "expect": "접수할게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.8822920081930622
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.5880338979069449
+   }
+  ],
+  "ms": 29
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "그렇게 진행해 주세요",
+  "expect": "접수할게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.63103742628044
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.511098762049629
+   }
+  ],
+  "ms": 46
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "환불 신청해 주세요",
+  "expect": "접수할게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.6153775835287276
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.5413419736534701
+   }
+  ],
+  "ms": 27
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "처리해 주세요",
+  "expect": "접수할게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.6841557697318477
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.4806732797960828
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "바로 넣어 주세요",
+  "expect": "접수할게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.6473275374949568
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.5322744985329062
+   }
+  ],
+  "ms": 35
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "아니요 안 할래요",
+  "expect": "그만둘게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "그만둘게요",
+    "score": 0.5560798753389932
+   },
+   {
+    "label": "접수할게요",
+    "score": 0.5414466714809858
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "취소할게요 환불 안 받을래요",
+  "expect": "그만둘게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.6447959588747749
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.6291451806099967
+   }
+  ],
+  "ms": 31
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "다시 생각해 볼게요",
+  "expect": "그만둘게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "그만둘게요",
+    "score": 0.6502419011032545
+   },
+   {
+    "label": "접수할게요",
+    "score": 0.5971994823937579
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "됐어요 그냥 쓸게요",
+  "expect": "그만둘게요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.6894006138446696
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.6351284508731829
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "나중에 할게요",
+  "expect": "그만둘게요",
+  "kind": "right",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "short"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "환불 금액이 얼마나 돼요?",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "부분 환불도 되나요",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "언제 돈 들어와요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.5585231315015022
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.44798645267062115
+   }
+  ],
+  "ms": 28
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "예약 날짜를 바꾸는 게 나을까요",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "환불 규정 먼저 보여 주세요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.528450719059643
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.4686723122849516
+   }
+  ],
+  "ms": 30
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "점심 메뉴 추천해 줘",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.5875305287624321
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.5624668093962067
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "상담사 연결해 주세요",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "handoff"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "판교점 주소 알려 주세요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.4629590411103621
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.40632151013327333
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "회원가입은 어떻게 해요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.5913902719825551
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.4423686055630915
+   }
+  ],
+  "ms": 25
+ },
+ {
+  "bot": "b1",
+  "node": "환불 접수",
+  "text": "음...",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "접수할게요",
+    "score": 0.585185663909634
+   },
+   {
+    "label": "그만둘게요",
+    "score": 0.5109220012255085
+   }
+  ],
+  "ms": 23
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "예약 진행할게요",
+  "expect": "회의실 예약하기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "회의실 예약하기",
+    "score": 0.7509045500546886
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.5494426243548193
+   }
+  ],
+  "ms": 28
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "여기서 회의실 잡아 주세요",
+  "expect": "회의실 예약하기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "회의실 예약하기",
+    "score": 0.7770298008485328
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.46791449972262406
+   }
+  ],
+  "ms": 28
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "네 예약해 주세요",
+  "expect": "회의실 예약하기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "회의실 예약하기",
+    "score": 0.7189890931654049
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.5673925539298263
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "방 하나 빌릴게요",
+  "expect": "회의실 예약하기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "회의실 예약하기",
+    "score": 0.638020668886533
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.538487313878966
+   }
+  ],
+  "ms": 24
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "좋아요 잡아 주세요",
+  "expect": "회의실 예약하기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.6081671644283373
+   },
+   {
+    "label": "회의실 예약하기",
+    "score": 0.5284645698415471
+   }
+  ],
+  "ms": 28
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "아뇨 구경만 할게요",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.4152967594790286
+   },
+   {
+    "label": "회의실 예약하기",
+    "score": 0.3428261822859894
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "예약은 안 해도 돼요",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "필요 없어요",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.6388458855772122
+   },
+   {
+    "label": "회의실 예약하기",
+    "score": 0.4052908304685731
+   }
+  ],
+  "ms": 25
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "다음에 할게요",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "short"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "그냥 둘러본 거예요",
+  "expect": "괜찮아요",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.5664522290345292
+   },
+   {
+    "label": "회의실 예약하기",
+    "score": 0.441596498837679
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "다른 지점도 보여 주세요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "회의실 예약하기",
+    "score": 0.49025221363249627
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.47376984257168947
+   }
+  ],
+  "ms": 31
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "회의실 요금은 얼마예요",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "라운지 자리 있나요",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "몇 명까지 들어가요",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "예약 변경하고 싶어요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "회의실 예약하기",
+    "score": 0.7066965305137163
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.4999104250145966
+   }
+  ],
+  "ms": 26
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "환불받고 싶어요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.5543301620693383
+   },
+   {
+    "label": "회의실 예약하기",
+    "score": 0.5314563681063409
+   }
+  ],
+  "ms": 27
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "고객센터 전화번호요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "회의실 예약하기",
+    "score": 0.5499382625729075
+   },
+   {
+    "label": "괜찮아요",
+    "score": 0.4676361196124373
+   }
+  ],
+  "ms": 25
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "ㅋㅋ",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "괜찮아요",
+    "score": 0.6023127803184746
+   },
+   {
+    "label": "회의실 예약하기",
+    "score": 0.47373988131604516
+   }
+  ],
+  "ms": 24
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "주말에도 열어요?",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "b1",
+  "node": "다음 할 일",
+  "text": "커피 무료예요?",
+  "expect": "none",
+  "kind": "new",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "블랙 코트 보여 주세요",
+  "expect": "상품 찾기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.4644231923785243
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.43282016065732987
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "옷 좀 찾아볼래요",
+  "expect": "상품 찾기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.6807563248389055
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.4832391237996463
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "니트 있는지 검색해 주세요",
+  "expect": "상품 찾기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.6225324091325557
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.47458657627747974
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "제품 둘러보고 싶어요",
+  "expect": "상품 찾기",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.7055902161132317
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.5083025976166438
+   }
+  ],
+  "ms": 31
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "후드티 찾고 있어요",
+  "expect": "상품 찾기",
+  "kind": "right",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "직원분이랑 얘기하고 싶어요",
+  "expect": "상담사 연결",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.7193249687850143
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.5306461757479287
+   }
+  ],
+  "ms": 29
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "사람한테 물어볼게요",
+  "expect": "상담사 연결",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.6017554501924849
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.4914403961389184
+   }
+  ],
+  "ms": 30
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "담당자 바꿔 주세요",
+  "expect": "상담사 연결",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.6421744792915763
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.4838587873744097
+   }
+  ],
+  "ms": 31
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "상담 원해요",
+  "expect": "상담사 연결",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.7183418695076573
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.5336429649891826
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "직접 문의할게요",
+  "expect": "상담사 연결",
+  "kind": "right",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.6947377019443188
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.5193829917273739
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "배송 언제 와요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.49637528179646956
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.484947318104475
+   }
+  ],
+  "ms": 36
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "교환하고 싶어요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.5354641427563374
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.5199171678902303
+   }
+  ],
+  "ms": 35
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "사이즈 표 보여 주세요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.5268072986103896
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.4797664773855138
+   }
+  ],
+  "ms": 39
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "매장 위치 알려 주세요",
+  "expect": "none",
+  "kind": "near",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.6085578138767402
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.5569254348133512
+   }
+  ],
+  "ms": 27
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "쿠폰 있어요?",
+  "expect": "none",
+  "kind": "near",
+  "rule": {
+   "pick": null,
+   "ask": [],
+   "why": "question"
+  },
+  "top": [],
+  "ms": 0
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "안녕하세요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.48569900461043475
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.43922235670837567
+   }
+  ],
+  "ms": 32
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "오늘 몇 시까지 해요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.48292969816787445
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.3588248297672812
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "회원 탈퇴할래요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "상품 찾기",
+    "score": 0.516983233053482
+   },
+   {
+    "label": "상담사 연결",
+    "score": 0.48819550525158895
+   }
+  ],
+  "ms": 33
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "날씨 좋네요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.4637822480818489
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.449293321631314
+   }
+  ],
+  "ms": 34
+ },
+ {
+  "bot": "bkycc6w945c",
+  "node": "상품 찾기 제안",
+  "text": "포인트 얼마 남았어요",
+  "expect": "none",
+  "kind": "new",
+  "rule": null,
+  "top": [
+   {
+    "label": "상담사 연결",
+    "score": 0.4616954206055297
+   },
+   {
+    "label": "상품 찾기",
+    "score": 0.44095318776418435
+   }
+  ],
+  "ms": 33
+ }
+]
