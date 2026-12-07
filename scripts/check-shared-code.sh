@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 ROOT="${CHECK_ROOT:-..}"  # 저장소들이 나란히 있는 폴더(시험할 때만 바꾼다)
 RUNTIME_ENGINE="$ROOT/botstudio-runtime/src/engine"
 ADMIN_LIB="$ROOT/botstudio-admin/src/lib"
-WHOLE_FILES=(graph catalog types josa util list web cond form mask)
+WHOLE_FILES=(graph catalog types josa util list web cond form mask chart)
 # 이름:표시 줄 — runtime 파일에서 이 줄부터는 대화 실행 서비스에만 있다
 PREFIX_FILES=("nlu:/* ── 인텐트 고르기" "rules:/* ── 발화 나누기")
 failed=0
