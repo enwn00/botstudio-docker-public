@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>챗봇 모양 v3 시안 — 강조색 · 로고</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 시안 문서 틀 · 관리자 화면 토큰 (uiux-modern-v2-sample.html 과 같은 값) */
+:root {
+  --font: "Pretendard Variable", "Pretendard", "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bg: #FFFFFF; --panel: #FFFFFF; --soft: #F4F4F5; --sel: rgb(9 9 11 / 7%);
+  --ink: #09090B; --ink-2: #3F3F46; --muted: #71717A; --line: rgb(9 9 11 / 9%); --line-2: rgb(9 9 11 / 14%); --line-input: #8E8E96;
+  --brand: #3B5BDB; --brand-soft: #EEF2FF; --brand-ink: #2F49B3; --on-brand: #FFFFFF;
+  --ok: #0E7340; --ok-bg: #E8F5EE; --warn: #8A5300; --warn-bg: #FFF4DC; --err: #B42A18; --err-bg: #FDECEA; --info: #155E86; --info-bg: #E6F1F8;
+  --float: 0 1px 2px rgb(9 9 11 / 6%), 0 8px 28px rgb(9 9 11 / 10%);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #09090B; --panel: #111113; --soft: #18181B; --sel: rgb(255 255 255 / 8%);
+  --ink: #FAFAFA; --ink-2: #D4D4D8; --muted: #A1A1AA; --line: rgb(255 255 255 / 8%); --line-2: rgb(255 255 255 / 13%); --line-input: #63636B;
+  --brand: #7C93F5; --brand-soft: #1C2242; --brand-ink: #B4C2FB; --on-brand: #0B0F24;
+  --ok: #5ED39A; --ok-bg: #10241A; --warn: #F2C265; --warn-bg: #2A2112; --err: #FF8E80; --err-bg: #2E1614; --info: #7CC6EA; --info-bg: #0F222C;
+  --float: 0 0 0 1px rgb(255 255 255 / 6%), 0 12px 32px rgb(0 0 0 / 55%);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 0 20px 72px; background: var(--bg); color: var(--ink); font: 14px/1.55 var(--font); letter-spacing: -.01em; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+code { font: 12.5px var(--mono); }
+.sp { flex: 1; }
+.mut { color: var(--muted); }
+.top { position: sticky; top: 0; z-index: 40; margin: 0 -20px; padding: 16px 20px 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+.sub { margin-top: 4px; color: var(--muted); font-size: 13px; max-width: 1040px; }
+.ctrls { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; padding: 2px; background: var(--soft); border-radius: 8px; }
+.seg button { border: 0; background: none; padding: 4px 10px; border-radius: 6px; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: var(--float); }
+.tabs { display: flex; gap: 4px; margin-top: 8px; overflow-x: auto; }
+.tab { border: 0; background: none; padding: 10px 12px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.panel { max-width: 1320px; margin: 28px auto 0; }
+.panel > h2 { font-size: 18px; font-weight: 650; letter-spacing: -.02em; margin: 44px 0 6px; }
+.panel > h2:first-child { margin-top: 0; }
+.lead { color: var(--ink-2); max-width: 980px; }
+.notes { margin: 14px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; max-width: 1040px; }
+.notes li { margin: 4px 0; }
+.notes b { color: var(--ink); }
+.row3 { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 18px; align-items: flex-start; }
+.fig { display: grid; gap: 10px; justify-items: start; }
+.cap { font-size: 13px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.cap .tag { padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--soft); color: var(--ink-2); font-weight: 600; }
+
+/* ── 고객 채팅 화면 v3 ─────────────────────────────────────────────
+   봇마다 바뀌는 값은 --acc(강조색) 하나와 로고뿐. 나머지는 --acc 에서 만든다(③ 1절).
+   채팅 화면은 밝은 바탕만 쓴다(관리자 테마와 무관). */
+.cw {
+  --acc: #FFD400;          /* 강조색 — 관리자에서 고름 */
+  --acc-ink: #191919;      /* 강조색 위 글자 — 검정 / 흰색 중 대비 큰 쪽(자동) */
+  --acc-text: #5C4A00;     /* 밝은 바탕 위 강조 글자 — 4.5:1 이 될 때까지 어둡게(자동) */
+  --acc-soft: color-mix(in srgb, var(--acc) 22%, transparent);
+  --acc-glow: color-mix(in srgb, var(--acc) 38%, #FFFFFF);
+  --acc-edge: #191919;     /* 강조색이 바탕과 3:1 이 안 되면 주 버튼에 붙는 테두리(자동) */
+  --page: #FAFAF7; --card: #FFFFFF; --t1: #191919; --t2: #5E5E5A; --hair: #E6E4DC; --well: #F1EFE8; --track: #DEDBD0;
+  --me-bg: #191919; --me-fg: #FFFFFF;
+  --warn-fix: #A3271A; --warn-fix-bg: #FDE8E4; --done-fix: #14633A; --done-fix-bg: #E3F5EA; --live: #1B7F4B;
+  --shadow: 0 6px 18px rgba(40, 35, 10, .07);
+  width: 360px; height: 780px; border-radius: 34px; border: 8px solid #18181B; overflow: hidden; color-scheme: light;
+  font: 15px/1.5 var(--font); color: var(--t1); letter-spacing: -.01em;
+  background: radial-gradient(120% 30% at 85% 0%, var(--acc-glow) 0%, transparent 70%), var(--page);
+  display: flex; flex-direction: column; padding: 16px 16px 14px; box-shadow: 0 20px 50px rgb(0 0 0 / 16%);
+}
+.cw.home { background: radial-gradient(120% 55% at 85% 0%, var(--acc-glow) 0%, transparent 62%), radial-gradient(90% 45% at 0% 8%, color-mix(in srgb, var(--acc) 16%, #FFFFFF) 0%, transparent 60%), var(--page); }
+.cw.sky { --acc: #0A78C2; --acc-ink: #FFFFFF; --acc-text: #0A6BAD; --acc-edge: transparent; }
+.cw button { font: inherit; color: inherit; cursor: default; }
+.cw svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cw-head { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.cw:not(.home) .cw-head { padding-bottom: 10px; border-bottom: 1px solid var(--hair); }
+.cw-back { width: 36px; height: 44px; margin-left: -8px; display: grid; place-items: center; }
+.logo { height: 26px; width: auto; max-width: 84px; border-radius: 5px; display: block; flex: none; }
+.cw-id { flex: 1; display: grid; line-height: 1.3; min-width: 0; }
+.cw-id b { font-size: 16px; }
+.cw-id small { font-size: 12px; color: var(--t2); display: flex; align-items: center; gap: 5px; }
+.cw-id small i { width: 7px; height: 7px; border-radius: 4px; background: var(--live); }
+.round { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--hair); background: var(--card); box-shadow: var(--shadow); display: grid; place-items: center; flex: none; }
+
+/* 봇 얼굴(구슬) — 강조색에서 만든 그러데이션. 눈은 --acc-ink */
+.orb { --s: 28px; width: var(--s); height: var(--s); border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * .18);
+  background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--acc) 40%, #FFFFFF) 0%, var(--acc) 45%, color-mix(in srgb, var(--acc) 88%, #000000) 100%); }
+.orb::before, .orb::after { content: ""; width: calc(var(--s) * .108); height: calc(var(--s) * .243); border-radius: 99px; background: var(--acc-ink); }
+.orb.big { --s: 136px; box-shadow: 0 0 0 10px var(--acc-soft), 0 0 64px color-mix(in srgb, var(--acc) 55%, transparent); }
+
+/* 첫 화면 */
+.hi { margin-top: 26px; display: grid; gap: 6px; }
+.hi h3 { font-size: 25px; line-height: 1.35; font-weight: 700; letter-spacing: -.3px; }
+.hi p { font-size: 14px; color: var(--t2); }
+.stage { flex: 1; display: grid; place-items: center; align-content: center; gap: 20px; }
+.stage .shadow { width: 90px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--acc) 30%, #6B5A00 20%); opacity: .35; filter: blur(5px); }
+.short { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.short span { height: 64px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--hair); background: var(--card); box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+.short em { font-style: normal; display: grid; line-height: 1.35; }
+.short small { font-size: 12px; font-weight: 400; color: var(--t2); }
+.example { margin-top: 12px; height: 42px; padding: 0 14px; border-radius: 21px; background: var(--acc-soft); color: var(--acc-text); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.composer { margin-top: 10px; height: 54px; padding: 5px; border-radius: 27px; border: 1px solid var(--hair); background: var(--card); box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px; }
+.composer .plus { width: 44px; height: 44px; border-radius: 22px; background: var(--well); display: grid; place-items: center; flex: none; }
+.composer .ph { flex: 1; min-width: 0; color: var(--t2); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.composer .go { width: 44px; height: 44px; border-radius: 22px; background: #191919; color: #FFFFFF; display: grid; place-items: center; flex: none; }
+.foot { margin-top: 9px; text-align: center; font-size: 12px; color: var(--t2); }
+
+/* 대화 */
+.talk { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-top: 14px; }
+.notice { align-self: center; padding: 5px 14px; border-radius: 16px; background: var(--acc-soft); color: var(--acc-text); font-size: 12px; margin-bottom: 14px; }
+.me { align-self: flex-end; max-width: 78%; padding: 9px 15px; border-radius: 22px 22px 6px 22px; background: var(--me-bg); color: var(--me-fg); }
+.stamp { align-self: flex-end; margin-top: 4px; font-size: 12px; color: var(--t2); }
+.who { margin-top: 14px; display: flex; align-items: center; gap: 8px; }
+.who b { font-size: 13px; }
+.ai { padding: 1px 6px; border-radius: 6px; background: #191919; color: var(--ai-fg, var(--acc)); font-size: 11px; font-weight: 700; }
+.cw.sky .ai { --ai-fg: #FFFFFF; }
+.who small { font-size: 12px; color: var(--t2); }
+.turn { margin: 8px 0 0 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.say { padding: 11px 14px; border-radius: 6px 20px 20px 20px; border: 1px solid var(--hair); background: var(--card); box-shadow: var(--shadow); }
+.say .hot { font-weight: 700; color: var(--warn-fix); }
+.say mark { font-weight: 700; background: var(--acc-soft); color: inherit; padding: 0 3px; border-radius: 4px; }
+.kard { align-self: stretch; padding: 13px; border-radius: 20px; border: 1px solid var(--hair); background: var(--card); box-shadow: var(--shadow); display: grid; gap: 11px; font-size: 14px; }
+.k-h { display: flex; align-items: center; justify-content: space-between; }
+.k-h b { font-size: 13px; color: var(--t2); }
+.pill { padding: 3px 9px; border-radius: 10px; background: var(--well); color: var(--t2); font-size: 12px; white-space: nowrap; }
+.pill.bad { background: var(--warn-fix-bg); color: var(--warn-fix); font-weight: 500; }
+.pill.good { background: var(--done-fix-bg); color: var(--done-fix); font-weight: 500; }
+.k-m { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.k-m span { display: grid; line-height: 1.4; }
+.k-m span small { font-size: 12px; color: var(--t2); }
+.bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bars i { height: 4px; border-radius: 2px; background: #191919; }
+.bars i.now { box-shadow: 0 0 8px color-mix(in srgb, var(--acc) 90%, transparent); }
+.bars i.todo { background: var(--track); }
+.bars.lbl { font-size: 12px; color: var(--t2); margin-top: -5px; }
+.bars.lbl b { color: var(--t1); }
+.k-f { display: flex; justify-content: space-between; padding-top: 9px; border-top: 1px solid var(--well); font-size: 13px; }
+.kv { display: flex; justify-content: space-between; }
+.kv span:first-child { color: var(--t2); }
+.steps { display: grid; gap: 8px; padding-top: 9px; border-top: 1px solid var(--well); }
+.steps div { display: flex; align-items: center; gap: 10px; color: var(--t2); }
+.steps i { width: 14px; height: 14px; border-radius: 7px; border: 2px solid #C9C6BA; flex: none; }
+.steps .now { color: var(--t1); font-weight: 700; }
+.steps .now i { border: 3px solid #191919; box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 60%, transparent); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts span { height: 42px; padding: 0 13px; border-radius: 21px; border: 1px solid var(--hair); background: var(--card); box-shadow: var(--shadow); font-size: 14px; font-weight: 500; display: flex; align-items: center; }
+.acts span.pri { background: var(--acc); color: var(--acc-ink); border-color: var(--acc-edge); font-weight: 700; font-size: 15px; box-shadow: none; }
+.typing { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+.typing .bub { height: 32px; padding: 0 14px; border-radius: 6px 16px 16px 16px; border: 1px solid var(--hair); background: var(--card); box-shadow: var(--shadow); display: flex; align-items: center; gap: 5px; }
+.typing .bub i { width: 6px; height: 6px; border-radius: 3px; background: var(--t2); animation: blink 1.2s infinite; }
+.typing .bub i:nth-child(2) { animation-delay: .2s; } .typing .bub i:nth-child(3) { animation-delay: .4s; }
+.typing small { font-size: 12px; color: var(--t2); }
+@keyframes blink { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .typing .bub i { animation: none; opacity: .6; } }
+
+/* ── 관리자 「스킨 · 인트로」 넓힌 모양 ─────────────────────────── */
+.adm { margin-top: 16px; border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--panel); display: grid; grid-template-columns: 196px minmax(0, 1fr); }
+.nav { border-right: 1px solid var(--line); padding: 12px 10px; font-size: 13px; display: grid; align-content: start; gap: 2px; }
+.nav .bot { font-weight: 700; padding: 4px 8px 10px; display: grid; line-height: 1.3; }
+.nav .bot small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.nav .g { color: var(--muted); font-size: 12px; padding: 10px 8px 4px; }
+.nav a { padding: 6px 8px; border-radius: 7px; color: var(--ink-2); }
+.nav a.on { background: var(--sel); color: var(--ink); font-weight: 600; }
+.pg { padding: 18px 22px 24px; min-width: 0; }
+.ph-row { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.ph-row h3 { font-size: 20px; letter-spacing: -.02em; }
+.ph-row p { color: var(--muted); font-size: 13px; max-width: 560px; }
+.btn { border: 1px solid var(--line-2); background: var(--panel); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.btn.pri { border: 0; background: var(--brand); color: var(--on-brand); }
+.btn.sm { padding: 4px 10px; font-size: 12.5px; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--soft); color: var(--ink-2); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.new { background: var(--brand-soft); color: var(--brand-ink); font-weight: 700; }
+.sked { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; margin-top: 16px; align-items: start; }
+.sgroup { border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px 10px; }
+.sgroup + .sgroup { margin-top: 16px; }
+.sgroup h4 { font-size: 15px; padding: 12px 0 6px; display: flex; gap: 8px; align-items: center; }
+.srow { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sk { font-weight: 600; font-size: 13.5px; display: grid; gap: 2px; align-content: start; }
+.sk small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.sv { display: grid; gap: 8px; min-width: 0; font-size: 13.5px; }
+.sw { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw button { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.sw button i { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgb(0 0 0 / 10%); }
+.sw button[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); font-weight: 600; }
+.hexrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hexrow .colorbox { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-2); }
+.ctl { height: 34px; padding: 0 10px; border: 1px solid var(--line-input); border-radius: 8px; background: var(--panel); font-size: 13.5px; min-width: 0; }
+.ctl.mono { font-family: var(--mono); width: 110px; }
+.ctl.w { width: 100%; max-width: 360px; display: flex; align-items: center; }
+.auto { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: 13px; }
+.auto div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.auto i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgb(0 0 0 / 12%); display: inline-block; }
+.ok { color: var(--ok); font-weight: 600; }
+.note { padding: 9px 12px; border-radius: 10px; font-size: 13px; }
+.note.warn { background: var(--warn-bg); color: var(--warn); }
+.note.err { background: var(--err-bg); color: var(--err); }
+.note.info { background: var(--info-bg); color: var(--info); }
+.drop { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px dashed var(--line-input); border-radius: 10px; flex-wrap: wrap; }
+.drop .lg { height: 36px; padding: 4px 6px; border-radius: 8px; background: #FAFAF7; border: 1px solid var(--line); display: grid; place-items: center; }
+.mrows { display: grid; gap: 6px; }
+.mrow { display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 6px; font-size: 13px; }
+.mrow.head { color: var(--muted); font-size: 12px; }
+.mrow span { border: 1px solid var(--line-input); border-radius: 7px; padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow.head span { border: 0; padding: 0 2px; }
+.mrow span.new { border-color: var(--brand); background: var(--brand-soft); }
+details.adv summary { cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 10px 0; }
+.mini8 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.mini8 span { display: flex; gap: 6px; align-items: center; }
+.mini8 i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgb(0 0 0 / 12%); }
+.mini8 s { color: var(--muted); }
+.pvwrap { position: sticky; top: 140px; display: grid; gap: 10px; justify-items: center; }
+.pvwrap .cap { justify-self: stretch; justify-content: space-between; }
+.pvwrap .cw { transform: scale(.86); transform-origin: top center; margin-bottom: -110px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; max-width: 1040px; }
+.ccard { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; font-size: 13px; }
+.ccard h4 { font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.ccard h4 i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgb(0 0 0 / 12%); }
+.demo { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.demo .b { height: 34px; padding: 0 14px; border-radius: 17px; display: inline-flex; align-items: center; font-weight: 700; font-size: 13px; }
+
+/* ③ 표 */
+table.t { width: 100%; max-width: 1180px; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+.t th, .t td { border: 1px solid var(--line-2); padding: 8px 10px; vertical-align: top; text-align: left; }
+.t th { background: var(--soft); font-weight: 650; }
+.t td:first-child { font-weight: 600; }
+.v { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.v.keep { background: var(--ok-bg); color: var(--ok); }
+.v.change { background: var(--info-bg); color: var(--info); }
+.v.clash { background: var(--warn-bg); color: var(--warn); }
+.v.no { background: var(--err-bg); color: var(--err); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></symbol>
+  <!-- 가상 회사 로고(시안용) — 실제 회사 로고를 쓰지 않는다 -->
+  <symbol id="logo-fake" viewBox="0 0 84 26"><rect width="84" height="26" rx="5" fill="#191919"/><circle cx="13" cy="13" r="7" fill="#FFD400"/><text x="25" y="17.5" font-family="Pretendard Variable, sans-serif" font-size="12" font-weight="800" fill="#FFD400">노랑배달</text></symbol>
+  <symbol id="logo-office" viewBox="0 0 84 26"><rect width="84" height="26" rx="5" fill="#0A78C2"/><rect x="7" y="7" width="12" height="12" rx="3" fill="#FFFFFF"/><text x="25" y="17.5" font-family="Pretendard Variable, sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">공유오피스</text></symbol>
+</svg>
+
+<header class="top">
+  <h1>챗봇 모양 v3 시안 — 밝은 바탕 · 봇 얼굴 · 봇마다 강조색과 로고</h1>
+  <p class="sub">사용자가 고른 밝은 시안 세 장(첫 화면 · 대화 · 접수 완료)을 저장소 시안 형식으로 옮겼습니다. 여백 · 크기는 원본 시안 값을 360px 폭에 맞춰 줄였습니다. 원본의 실제 회사 이름 · 로고는 <b>가상 회사 「노랑배달」</b>로 바꿨습니다(비공식 시연). 고객 화면 숫자(주문 번호 · 시각)는 원본 시안의 예시 값입니다.</p>
+  <div class="ctrls">관리자 화면 테마
+    <span class="seg"><button type="button" data-theme-set="light" aria-pressed="true">밝게</button><button type="button" data-theme-set="dark" aria-pressed="false">어둡게</button></span>
+    <span>· 고객 채팅 화면은 밝은 바탕만 씁니다</span>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="p-cust">① 고객 화면</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p-edit">② 편집기 설정 — 스킨 · 인트로 넓히기</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p-rules">③ 규칙 · 확인 필요</button>
+  </div>
+</header>
+
+<!-- ① 고객 화면 -->
+<section class="panel" id="p-cust">
+  <h2>첫 화면 · 대화 · 접수 완료(입력 중)</h2>
+  <p class="lead">봇마다 바뀌는 것은 <b>강조색 하나와 로고</b>입니다. 봇 얼굴 · 바탕 번짐 · 옅은 칩 · 주 버튼 글자색은 강조색에서 자동으로 만듭니다. 경고(지연)는 붉은색, 완료는 초록색으로 고정합니다.</p>
+  <div class="row3">
+    <!-- 첫 화면 -->
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">첫 화면 <span class="tag">인트로</span></figcaption>
+      <div class="cw home" aria-label="첫 화면">
+        <div class="cw-head">
+          <svg class="logo" viewBox="0 0 84 26" role="img" aria-label="노랑배달 로고(가상)"><use href="#logo-fake"/></svg>
+          <div class="cw-id"><b>주문 도움</b><small>가상 회사 · 비공식 시연</small></div>
+          <span class="round" aria-label="상담사 연결"><svg class="i"><use href="#i-head"/></svg></span>
+        </div>
+        <div class="hi"><h3>안녕하세요.<br>주문에 무슨 일이 있나요?</h3><p>버튼을 눌러도 되고, 말로 하셔도 돼요.</p></div>
+        <div class="stage"><div class="orb big" aria-hidden="true"></div><div class="shadow"></div></div>
+        <div class="short">
+          <span><svg class="i"><use href="#i-clock"/></svg><em>배달이 늦어요<small>지연 확인 · 접수</small></em></span>
+          <span><svg class="i"><use href="#i-bag"/></svg><em>잘못 온 메뉴<small>누락 · 오배달</small></em></span>
+          <span><svg class="i"><use href="#i-x"/></svg><em>주문 취소<small>취소 가능 여부</small></em></span>
+          <span><svg class="i"><use href="#i-card"/></svg><em>환불 · 결제<small>환불 진행 확인</small></em></span>
+        </div>
+        <div class="example"><svg class="i" style="width:18px;height:18px"><use href="#i-bulb"/></svg>예: 치킨이 한 시간째 안 와요</div>
+        <div class="composer"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span class="ph">주문 도움에게 물어보세요</span><span class="go"><svg class="i"><use href="#i-up"/></svg></span></div>
+        <p class="foot">주문 도움 · AI가 답하며 틀릴 수 있어요</p>
+      </div>
+    </figure>
+
+    <!-- 대화 -->
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">대화 <span class="tag">주문 카드 · 주 버튼 + 보조</span></figcaption>
+      <div class="cw" aria-label="대화 화면">
+        <div class="cw-head">
+          <span class="cw-back"><svg class="i"><use href="#i-back"/></svg></span>
+          <svg class="logo" viewBox="0 0 84 26" role="img" aria-label="노랑배달 로고(가상)"><use href="#logo-fake"/></svg>
+          <div class="cw-id"><b>주문 도움</b><small><i></i>AI 상담 봇 · 비공식 시연</small></div>
+          <span class="round" aria-label="상담사 연결"><svg class="i"><use href="#i-head"/></svg></span>
+        </div>
+        <div class="talk">
+          <div class="notice">지금은 주문 도움 AI 상담 봇과 대화하고 있어요</div>
+          <div class="me">치킨이 한 시간째 안 와요</div>
+          <div class="stamp">오후 1:47</div>
+          <div class="who"><span class="orb" aria-hidden="true"></span><b>주문 도움</b><span class="ai">AI</span><small>배달 지연으로 판단</small></div>
+          <div class="turn">
+            <div class="say">동네치킨 대명점 주문이 예상보다 <span class="hot">33분</span> 늦어지고 있어요. 상담을 접수하면 가게와 라이더 상황을 확인해 드려요.</div>
+            <div class="kard">
+              <div class="k-h"><b>주문 현황</b><span class="pill">오후 1:47 기준</span></div>
+              <div class="k-m"><span><b>동네치킨 대명점</b><small>M2612070001 · 후라이드 외 1건</small></span><span class="pill bad">33분 지연</span></div>
+              <div class="bars"><i></i><i></i><i class="now"></i><i class="todo"></i></div>
+              <div class="bars lbl"><span>접수</span><span>조리</span><b>배달 중</b><span>도착</span></div>
+              <div class="k-f"><span class="mut" style="color:var(--t2)">예상 45분</span><span>지금 78분째</span></div>
+            </div>
+            <div class="acts"><span class="pri">지연 상담 접수</span><span>라이더 위치</span><span>취소 문의</span></div>
+          </div>
+        </div>
+        <div class="composer"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span class="ph">주문 도움에게 물어보세요</span><span class="go"><svg class="i"><use href="#i-up"/></svg></span></div>
+        <p class="foot">주문 도움 · AI가 답하며 틀릴 수 있어요</p>
+      </div>
+    </figure>
+
+    <!-- 접수 완료 + 입력 중 -->
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">접수 완료 <span class="tag">접수 카드 · 입력 중</span></figcaption>
+      <div class="cw" aria-label="접수 완료 화면">
+        <div class="cw-head">
+          <span class="cw-back"><svg class="i"><use href="#i-back"/></svg></span>
+          <svg class="logo" viewBox="0 0 84 26" role="img" aria-label="노랑배달 로고(가상)"><use href="#logo-fake"/></svg>
+          <div class="cw-id"><b>주문 도움</b><small><i></i>AI 상담 봇 · 비공식 시연</small></div>
+          <span class="round" aria-label="상담사 연결"><svg class="i"><use href="#i-head"/></svg></span>
+        </div>
+        <div class="talk">
+          <div class="me">지연 상담 접수</div>
+          <div class="stamp">오후 1:48</div>
+          <div class="who"><span class="orb" aria-hidden="true"></span><b>주문 도움</b><span class="ai">AI</span><small>상담 접수 완료</small></div>
+          <div class="turn">
+            <div class="say">접수했어요. 가게와 라이더에게 확인하고 <mark>10분 안에</mark> 알려 드릴게요.</div>
+            <div class="kard">
+              <div class="k-h"><b>접수 내용</b><span class="pill good">접수 완료</span></div>
+              <div class="kv"><span>접수 번호</span><span>C2612070001</span></div>
+              <div class="kv"><span>내용</span><span>배달 지연 · 33분</span></div>
+              <div class="kv"><span>답변 예정</span><span>오후 1:58 전</span></div>
+              <div class="steps"><div class="now"><i></i>가게에 출발 시각 확인 중</div><div><i></i>라이더 위치 확인</div><div><i></i>도착 예정 시각 · 보상 안내</div></div>
+            </div>
+            <div class="acts"><span>상담사와 바로 대화</span><span>다른 문의 하기</span></div>
+          </div>
+          <div class="typing"><span class="orb" aria-hidden="true"></span><span class="bub" role="img" aria-label="답변 준비 중"><i></i><i></i><i></i></span><small>가게에 확인하고 있어요</small></div>
+        </div>
+        <div class="composer"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span class="ph">주문 도움에게 물어보세요</span><span class="go"><svg class="i"><use href="#i-up"/></svg></span></div>
+        <p class="foot">주문 도움 · AI가 답하며 틀릴 수 있어요</p>
+      </div>
+    </figure>
+  </div>
+
+  <ul class="notes">
+    <li><b>말하는 주체</b>: 봇 차례의 첫머리에 한 번만 「얼굴 + 봇 이름 + AI + 한 줄 상태」. 답은 흰 말풍선, 카드 · 버튼은 그 아래 같은 들여쓰기(36px).</li>
+    <li><b>로고는 머리글 왼쪽 한 곳</b>. 봇 차례의 얼굴은 로고가 아니라 강조색 구슬입니다(로고 = 회사, 얼굴 = 말하는 봇).</li>
+    <li><b>아래쪽 한 층</b>: 「상담사 연결」은 머리글 오른쪽 둥근 단추로 올렸습니다. 지금의 버튼 줄(상담사 연결 · 처음으로)은 없앱니다. 「처음으로」는 머리글 왼쪽 뒤로 가기입니다.</li>
+    <li>입력창 안내 글과 맨 아래 한 줄에 봇 이름이 들어갑니다(「{봇 이름}에게 물어보세요」 · 「{봇 이름} · AI가 답하며 틀릴 수 있어요」).</li>
+  </ul>
+
+  <h2>같은 화면, 다른 강조색 — 예시 봇 「공유오피스 고객센터」</h2>
+  <p class="lead">프론트가 3300 에서 맞춰 볼 예시 봇입니다. 강조색만 하늘(<code>#0A78C2</code>)로 바꾸면 버튼 글자는 흰색, 강조 글자는 조금 어두운 파랑, AI 표시는 흰 글자로 자동으로 바뀝니다. 인사 · 메뉴는 시드 값입니다.</p>
+  <div class="row3">
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">첫 화면 <span class="tag">강조색 #0A78C2 · 로고 있음</span></figcaption>
+      <div class="cw home sky" aria-label="예시 봇 첫 화면">
+        <div class="cw-head">
+          <svg class="logo" viewBox="0 0 84 26" role="img" aria-label="공유오피스 로고(예시)"><use href="#logo-office"/></svg>
+          <div class="cw-id"><b>공유오피스 고객센터</b><small>상담 챗봇</small></div>
+          <span class="round" aria-label="상담사 연결"><svg class="i"><use href="#i-head"/></svg></span>
+        </div>
+        <div class="hi"><h3>안녕하세요.<br>무엇을 도와드릴까요?</h3><p>회의실 예약부터 이용 안내까지 제가 도와드릴게요.</p></div>
+        <div class="stage"><div class="orb big" aria-hidden="true"></div><div class="shadow"></div></div>
+        <div class="short">
+          <span><svg class="i"><use href="#i-cal"/></svg><em>회의실 예약<small>새로 예약</small></em></span>
+          <span><svg class="i"><use href="#i-clock"/></svg><em>예약 변경<small>날짜 · 시간 바꾸기</small></em></span>
+          <span><svg class="i"><use href="#i-info"/></svg><em>이용 안내<small>주차 · 시설</small></em></span>
+          <span><svg class="i"><use href="#i-card"/></svg><em>취소 · 환불 규정<small>수수료 안내</small></em></span>
+        </div>
+        <div class="example"><svg class="i" style="width:18px;height:18px"><use href="#i-bulb"/></svg>예: 주차 되나요?</div>
+        <div class="composer"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span class="ph">공유오피스 고객센터에게 물어보세요</span><span class="go"><svg class="i"><use href="#i-up"/></svg></span></div>
+        <p class="foot">공유오피스 고객센터 · AI가 답하며 틀릴 수 있어요</p>
+      </div>
+    </figure>
+    <figure class="fig" style="margin:0">
+      <figcaption class="cap">대화 <span class="tag">문서 답 · 주 버튼</span></figcaption>
+      <div class="cw sky" aria-label="예시 봇 대화">
+        <div class="cw-head">
+          <span class="cw-back"><svg class="i"><use href="#i-back"/></svg></span>
+          <svg class="logo" viewBox="0 0 84 26" role="img" aria-label="공유오피스 로고(예시)"><use href="#logo-office"/></svg>
+          <div class="cw-id"><b>공유오피스 고객센터</b><small><i></i>AI 상담 봇</small></div>
+          <span class="round" aria-label="상담사 연결"><svg class="i"><use href="#i-head"/></svg></span>
+        </div>
+        <div class="talk">
+          <div class="me">주차 되나요?</div>
+          <div class="stamp">오후 2:14</div>
+          <div class="who"><span class="orb" aria-hidden="true"></span><b>공유오피스 고객센터</b><span class="ai">AI</span><small>문서에서 찾음</small></div>
+          <div class="turn">
+            <div class="say">건물 지하 주차장을 쓸 수 있고, 회의실을 예약한 고객은 <mark>2시간까지 무료</mark>입니다. 2시간이 넘으면 30분마다 1,000원이 붙습니다.</div>
+            <div class="acts"><span class="pri">회의실 예약하기</span><span>요금 보기</span></div>
+          </div>
+          <div class="typing"><span class="orb" aria-hidden="true"></span><span class="bub" role="img" aria-label="답변 준비 중"><i></i><i></i><i></i></span></div>
+        </div>
+        <div class="composer"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span class="ph">공유오피스 고객센터에게 물어보세요</span><span class="go"><svg class="i"><use href="#i-up"/></svg></span></div>
+        <p class="foot">공유오피스 고객센터 · AI가 답하며 틀릴 수 있어요</p>
+      </div>
+    </figure>
+    <ul class="notes" style="max-width:420px">
+      <li>로고가 없는 봇은 로고 자리를 비우고 <b>봇 이름만</b> 보입니다(얼굴은 봇 차례에만).</li>
+      <li>주차 답 문구는 시드의 간편 답 · 문서 값을 줄인 것입니다. 「회의실 예약하기 · 요금 보기」 버튼은 모양을 보이려고 넣은 예시입니다.</li>
+      <li>원본 시안의 마이크 단추(첫 화면 오른쪽 아래)는 넣지 않았습니다. 지금 음성 입력 기능이 없어서 보내기 단추로 둡니다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ② 편집기 설정 -->
+<section class="panel" id="p-edit" hidden>
+  <h2>「스킨 · 인트로」 넓히기 — 강조색 · 로고 · 대비 경고 · 미리보기</h2>
+  <p class="lead">새 화면을 만들지 않고 지금의 <code>SkinPage.tsx</code> 맨 위에 「챗봇 모양」 묶음을 둡니다. 강조색은 지금의 <b>대표색(<code>brand</code>)을 그대로 씁니다</b>. 새로 생기는 값은 로고 · 빠른 메뉴 한 줄 설명 · 예시 문장 셋입니다(파란 테두리). 지금의 색 여덟 칸은 「세부 색」으로 접어 둡니다.</p>
+
+  <div class="adm">
+    <nav class="nav" aria-label="관리자 메뉴">
+      <div class="bot">공유오피스 고객센터<small>봇 · 운영 중</small></div>
+      <a>홈</a><div class="g">만들기</div><a>시나리오</a><a>지식</a><a>도구</a>
+      <div class="g">챗봇 화면</div><a class="on">스킨 · 인트로</a><a>규칙 · 참고</a>
+    </nav>
+    <div class="pg">
+      <div class="ph-row">
+        <div><h3>스킨 · 인트로</h3><p>고객이 보는 챗봇 페이지의 색 · 로고 · 첫 화면입니다. 저장하면 새 릴리스로 고객 화면에 나갑니다.</p></div>
+        <span class="sp"></span><span class="chip warn">저장 안 됨</span><button class="btn">되돌리기</button><button class="btn">챗봇 페이지 열기</button><button class="btn pri">저장</button>
+      </div>
+
+      <div class="sked">
+        <div>
+          <section class="sgroup" aria-label="챗봇 모양">
+            <h4>챗봇 모양 <span class="chip new">넓힘</span></h4>
+            <div class="srow">
+              <div class="sk">강조색<small>주 버튼 · 봇 얼굴 · 바탕 번짐</small></div>
+              <div class="sv">
+                <div class="sw">
+                  <button aria-pressed="true"><i style="background:#0A78C2"></i>하늘</button>
+                  <button aria-pressed="false"><i style="background:#2B5FD9"></i>코발트</button>
+                  <button aria-pressed="false"><i style="background:#18794F"></i>숲</button>
+                  <button aria-pressed="false"><i style="background:#C2452B"></i>산호</button>
+                  <button aria-pressed="false"><i style="background:#2F3542"></i>먹색</button>
+                  <button aria-pressed="false"><i style="background:#FFD400"></i>노랑 <span class="chip new" style="padding:0 6px">새</span></button>
+                </div>
+                <div class="hexrow"><span class="colorbox" style="background:#0A78C2"></span><span class="ctl mono" style="display:flex;align-items:center">#0A78C2</span><span class="mut">직접 입력 · #RRGGBB</span></div>
+                <div class="auto" aria-label="자동으로 정해지는 값">
+                  <div><b>자동</b><span class="mut">— 저장하면 함께 바뀝니다</span></div>
+                  <div><i style="background:#0A78C2"></i>주 버튼 글자 <b>흰색</b> · 대비 4.7:1 <span class="ok">통과</span></div>
+                  <div><i style="background:#0A6BAD"></i>강조 글자(밝은 바탕 위) <code>#0A6BAD</code> · 5.4:1 <span class="ok">통과</span></div>
+                  <div><i style="background:radial-gradient(circle at 30% 24%, #9DC9E7, #0A78C2 45%, #096AAB)"></i>봇 얼굴 · <i style="background:#C6DEEF"></i>바탕 번짐 · <i style="background:#D3E7F4"></i>옅은 칩</div>
+                </div>
+              </div>
+            </div>
+            <div class="srow">
+              <div class="sk">로고 <span class="chip new" style="justify-self:start">새</span><small>머리글 왼쪽 한 곳</small></div>
+              <div class="sv">
+                <div class="drop">
+                  <span class="lg"><svg viewBox="0 0 84 26" width="84" height="26" role="img" aria-label="지금 로고"><use href="#logo-office"/></svg></span>
+                  <div style="display:grid;gap:2px"><b>office-logo.svg</b><span class="mut" style="font-size:12px">SVG · PNG · JPG, 200KB 이하 · 높이 26px 로 줄여 보임 · 가로 최대 84px</span></div>
+                  <span class="sp"></span><button class="btn sm">바꾸기</button><button class="btn sm">지우기</button>
+                </div>
+                <p class="mut" style="font-size:12.5px">로고를 지우면 머리글에 봇 이름만 보입니다. 가로가 길쭉한 로고(4:1 넘음)는 줄여 보여 글자가 작아질 수 있다고 알립니다.</p>
+              </div>
+            </div>
+            <div class="srow">
+              <div class="sk">봇 이름<small>비우면 봇 이름</small></div>
+              <div class="sv"><span class="ctl w">공유오피스 고객센터</span><span class="mut" style="font-size:12.5px">머리글 · 봇 차례 이름 줄 · 입력창 안내 · 맨 아래 한 줄에 함께 쓰입니다(지금의 「채팅창 제목」 값).</span></div>
+            </div>
+            <div class="srow">
+              <div class="sk">입력창 안내 글</div>
+              <div class="sv"><span class="ctl w">{봇 이름}에게 물어보세요</span></div>
+            </div>
+            <div class="srow">
+              <div class="sk">세부 색<small>고급 · 접힘</small></div>
+              <div class="sv">
+                <details class="adv"><summary>지금의 색 여덟 칸 펼치기</summary>
+                  <div class="mini8">
+                    <span><i style="background:#0A78C2"></i>대표색 → <b>강조색</b>(위 칸과 같은 값)</span>
+                    <span><i style="background:#FAFAF7"></i>대화 배경</span>
+                    <span><i style="background:#FFFFFF"></i>봇 말풍선 배경</span>
+                    <span><i style="background:#191919"></i>봇 말풍선 글자</span>
+                    <span><i style="background:#191919"></i>고객 말풍선 배경</span>
+                    <span><i style="background:#FFFFFF"></i>고객 말풍선 글자</span>
+                    <span><i style="background:#BCD7E4"></i><s>위쪽 띠 배경</s> 새 모양에서 안 씀</span>
+                    <span><i style="background:#2F4A5A"></i><s>위쪽 띠 글자</s> 새 모양에서 안 씀</span>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </section>
+
+          <section class="sgroup" aria-label="인트로">
+            <h4>인트로</h4>
+            <div class="srow">
+              <div class="sk">인사말 · 보조 문장</div>
+              <div class="sv"><span class="ctl w">안녕하세요. / 무엇을 도와드릴까요?</span><span class="ctl w">회의실 예약부터 이용 안내까지 제가 도와드릴게요.</span></div>
+            </div>
+            <div class="srow">
+              <div class="sk">빠른 메뉴 <span class="chip" style="justify-self:start">4 / 8</span><small>첫 화면에는 앞의 4개</small></div>
+              <div class="sv">
+                <div class="mrows">
+                  <div class="mrow head"><span>아이콘</span><span>버튼 이름</span><span>한 줄 설명 <b style="color:var(--brand-ink)">새</b></span><span>보낼 말</span></div>
+                  <div class="mrow"><span>달력</span><span>회의실 예약</span><span class="new">새로 예약</span><span>회의실 예약하고 싶어요</span></div>
+                  <div class="mrow"><span>시계</span><span>예약 변경</span><span class="new">날짜 · 시간 바꾸기</span><span>예약 바꾸고 싶어요</span></div>
+                  <div class="mrow"><span>안내</span><span>이용 안내</span><span class="new">주차 · 시설</span><span>주차 되나요?</span></div>
+                  <div class="mrow"><span>영수증</span><span>취소 · 환불 규정</span><span class="new">수수료 안내</span><span>취소 수수료 있어요?</span></div>
+                </div>
+                <p class="mut" style="font-size:12.5px">한 줄 설명은 16자까지, 비우면 버튼 이름만 보입니다. 5번째부터는 「더 보기」로 접습니다.</p>
+              </div>
+            </div>
+            <div class="srow">
+              <div class="sk">예시 문장 <span class="chip new" style="justify-self:start">새</span><small>입력창 위 한 줄</small></div>
+              <div class="sv"><span class="ctl w" style="border-color:var(--brand);background:var(--brand-soft)">주차 되나요?</span><span class="mut" style="font-size:12.5px">누르면 고객이 친 것처럼 들어갑니다. 비우면 줄을 숨깁니다. 지금의 「안내 카드」는 새 모양에서 이 한 줄로 대신합니다(③ 확인 필요 3).</span></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="pvwrap" aria-label="미리보기">
+          <div class="cap"><span>미리보기</span><span class="seg" style="font-weight:400"><button aria-pressed="true">첫 화면</button><button aria-pressed="false">대화</button></span></div>
+          <div class="cw home sky" aria-label="미리보기 첫 화면">
+            <div class="cw-head">
+              <svg class="logo" viewBox="0 0 84 26" role="img" aria-label="공유오피스 로고(예시)"><use href="#logo-office"/></svg>
+              <div class="cw-id"><b>공유오피스 고객센터</b><small>상담 챗봇</small></div>
+              <span class="round"><svg class="i"><use href="#i-head"/></svg></span>
+            </div>
+            <div class="hi"><h3>안녕하세요.<br>무엇을 도와드릴까요?</h3><p>회의실 예약부터 이용 안내까지 제가 도와드릴게요.</p></div>
+            <div class="stage"><div class="orb big"></div><div class="shadow"></div></div>
+            <div class="short">
+              <span><svg class="i"><use href="#i-cal"/></svg><em>회의실 예약<small>새로 예약</small></em></span>
+              <span><svg class="i"><use href="#i-clock"/></svg><em>예약 변경<small>날짜 · 시간 바꾸기</small></em></span>
+              <span><svg class="i"><use href="#i-info"/></svg><em>이용 안내<small>주차 · 시설</small></em></span>
+              <span><svg class="i"><use href="#i-card"/></svg><em>취소 · 환불 규정<small>수수료 안내</small></em></span>
+            </div>
+            <div class="example"><svg class="i" style="width:18px;height:18px"><use href="#i-bulb"/></svg>예: 주차 되나요?</div>
+            <div class="composer"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span><span class="ph">공유오피스 고객센터에게 물어보세요</span><span class="go"><svg class="i"><use href="#i-up"/></svg></span></div>
+            <p class="foot">공유오피스 고객센터 · AI가 답하며 틀릴 수 있어요</p>
+          </div>
+          <p class="mut" style="font-size:12px;max-width:310px">저장 전 값으로 바로 그립니다. 「대화」를 누르면 봇 차례 · 주 버튼 · 입력 중 모양을 봅니다.</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <h2>대비 경고 — 밝은 색 · 어두운 색 · 막는 경우</h2>
+  <p class="lead">강조색 칸 바로 아래에 뜹니다. 글자 대비는 4.5:1, 버튼 테두리 같은 모양 대비는 3:1 이 기준입니다(WCAG 2.2 AA).</p>
+  <div class="two">
+    <div class="ccard">
+      <h4><i style="background:#FFD400"></i>밝은 색 <code>#FFD400</code></h4>
+      <div class="demo"><span class="b" style="background:#FFD400;color:#191919;border:1px solid #191919">지연 상담 접수</span><span class="b" style="background:rgba(255,212,0,.22);color:#5C4A00;font-weight:500">예: 치킨이…</span></div>
+      <div class="note info">ⓘ 주 버튼 글자는 <b>검정</b>(13.1:1). 강조 글자는 <code>#5C4A00</code> 로 자동으로 어둡게 씁니다.</div>
+      <div class="note warn">⚠ 바탕과 대비가 1.4:1 이라 버튼 모양이 흐립니다. <b>주 버튼에 진한 테두리를 자동으로 붙입니다.</b> 저장은 됩니다.</div>
+    </div>
+    <div class="ccard">
+      <h4><i style="background:#1F3A8A"></i>어두운 색 <code>#1F3A8A</code></h4>
+      <div class="demo"><span class="b" style="background:#1F3A8A;color:#FFFFFF">회의실 예약하기</span><span class="b" style="background:rgba(31,58,138,.12);color:#1F3A8A;font-weight:500">예: 주차 되나요?</span></div>
+      <div class="note info">ⓘ 주 버튼 글자는 <b>흰색</b>(10.3:1). 강조 글자도 이 색 그대로 씁니다. 경고 없음.</div>
+    </div>
+    <div class="ccard">
+      <h4><i style="background:#F2F0E6"></i>아주 옅은 색 <code>#F2F0E6</code></h4>
+      <div class="demo"><span class="b" style="background:#F2F0E6;color:#191919;border:1px solid #191919">버튼</span><span class="orb" style="--acc:#F2F0E6;--acc-ink:#191919;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff,#F2F0E6 45%,#D5D3CA)"></span></div>
+      <div class="note warn">⚠ 바탕(#FAFAF7)과 거의 같은 색(1.1:1)이라 봇 얼굴 · 바탕 번짐 · 옅은 칩이 거의 보이지 않습니다. 회사 색이 옅으면 진한 보조 색을 고르길 권합니다. <b>저장은 막지 않고 알리기만</b> 합니다.</div>
+    </div>
+    <div class="ccard">
+      <h4><i style="background:repeating-linear-gradient(45deg,#ddd 0 4px,#fff 4px 8px)"></i>형식 오류 <code>#FFD4</code></h4>
+      <div class="note err">✕ #RRGGBB 형식이 아닙니다. 저장할 수 없습니다(지금 SkinPage 의 「형식 확인」과 같은 규칙).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 규칙 · 확인 필요 -->
+<section class="panel" id="p-rules" hidden>
+  <h2>1. 토큰 — 봇마다 받는 값과 자동으로 만드는 값</h2>
+  <table class="t">
+    <thead><tr><th>토큰(CSS 변수)</th><th>예시 값(노랑 / 하늘)</th><th>어디서</th><th>만드는 법</th></tr></thead>
+    <tbody>
+      <tr><td><code>--acc</code> 강조색</td><td>#FFD400 / #0A78C2</td><td>관리자 입력 (<code>skin.brand</code>)</td><td>그대로</td></tr>
+      <tr><td><code>--acc-ink</code> 강조색 위 글자</td><td>#191919 / #FFFFFF</td><td>자동</td><td><code>contrast(acc, #191919)</code> 과 <code>contrast(acc, 흰색)</code> 중 큰 쪽. 순검정 · 흰색이면 둘 중 큰 값은 늘 4.58:1 이상이라 글자 대비는 항상 통과 — 경고는 모양 대비(3:1)와 옅은 색(1.5:1 미만)에만 둠</td></tr>
+      <tr><td><code>--acc-text</code> 밝은 바탕 위 강조 글자</td><td>#5C4A00 / #0A6BAD</td><td>자동</td><td><code>--page</code>(#FAFAF7) 위에서 4.5:1 이 될 때까지 강조색을 검정 쪽으로 섞음(5% 단위)</td></tr>
+      <tr><td><code>--acc-soft</code> 옅은 칩 · 예시 줄 · 알림 줄</td><td>강조색 22%</td><td>자동</td><td><code>color-mix(in srgb, var(--acc) 22%, transparent)</code></td></tr>
+      <tr><td><code>--acc-glow</code> 바탕 번짐</td><td>강조색 38% + 흰색</td><td>자동</td><td>첫 화면은 두 겹, 대화 화면은 한 겹(위 30%)</td></tr>
+      <tr><td><code>--acc-edge</code> 주 버튼 테두리</td><td>#191919 / 없음</td><td>자동</td><td>강조색과 바탕 대비가 3:1 미만이면 #191919, 아니면 투명</td></tr>
+      <tr><td>봇 얼굴(구슬)</td><td>—</td><td>자동</td><td>강조색 40% 흰색 → 강조색 → 강조색 88% 검정 방사 그러데이션, 눈은 <code>--acc-ink</code></td></tr>
+      <tr><td>AI 표시 글자</td><td>#FFD400 / #FFFFFF</td><td>자동</td><td>검정(#191919) 바탕 위 강조색이 4.5:1 이상이면 강조색, 아니면 흰색</td></tr>
+      <tr><td>고정 색</td><td colspan="3">바탕 #FAFAF7 · 카드 #FFFFFF · 글자 #191919 / #5E5E5A · 테두리 #E6E4DC · 고객 말풍선 #191919 · <b>지연 · 경고 #A3271A on #FDE8E4</b> · <b>완료 #14633A on #E3F5EA</b> · 운영 중 점 #1B7F4B — 회사 색이 노랑이어도 경고와 섞이지 않게 강조색을 쓰지 않음</td></tr>
+      <tr><td>로고</td><td colspan="3"><code>skin.logo</code>(이미지 주소). 높이 26px · 가로 최대 84px · <code>object-fit: contain</code>. 없으면 자리 없음</td></tr>
+    </tbody>
+  </table>
+  <ul class="notes"><li>채팅 화면은 이 값들을 <b>CSS 변수로만</b> 받습니다. 색을 코드에 박지 않습니다. 자동 값은 관리자 저장 때 계산해 함께 보내거나, 챗봇이 받아서 계산합니다 — 관리자 미리보기와 같은 함수를 공유 사본(<code>check-shared-code.sh</code> 대상)에 두는 쪽을 권합니다.</li></ul>
+
+  <h2>2. 4-U · 4-UX(v2) 와 견주기 — 위에서 바꿀 것 · 충돌</h2>
+  <p class="lead">견준 대상: 지금 3300 코드(<code>globals.css</code> · <code>chatskin.css</code> · <code>ChatApp.tsx</code>, 태그 <code>stage-4-UX2</code>)와 <code>uiux-modern-v2-sample.html</code>. 결론: <b>v2 를 버리지 않습니다.</b> 말 · 카드 · 목록 · 폼 · 차트의 틀과 스킨 저장 방식은 그대로 두고, 아래 「바꿈」을 v2 위에 얹습니다. 「충돌」은 v2 에서 정한 것을 뒤집는 곳이라 PM 확인이 필요합니다.</p>
+  <table class="t">
+    <thead><tr><th>항목</th><th>지금(v2, 4-UX)</th><th>새 모양(v3)</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr><td>머리글</td><td>옅은 색 띠(<code>--header-bg</code>) 위 제목, 아래로 흰 종이가 올라옴</td><td>띠 없음. 바탕 하나 + 번짐, 로고 · 이름 · 상담사 단추, 아래 가는 선</td><td><span class="v clash">충돌</span> 띠 색 두 칸(<code>headerBg/Fg</code>)이 쓰이지 않음</td></tr>
+      <tr><td>봇 답 모양</td><td>말풍선 없는 「답변 문서형」(봇 배경이 기본값일 때)</td><td>흰 말풍선(테두리 + 그림자), 왼쪽 위 모서리만 덜 둥금</td><td><span class="v clash">충돌</span> v2 의 문서형을 되돌림 — 사용자가 「주체가 안 보인다」고 해서 바꿈</td></tr>
+      <tr><td>말하는 주체 줄</td><td>봇 차례마다 얼굴 22px + 이름(<code>.b-id</code>)</td><td>차례 첫머리에 한 번 얼굴 28px + 이름 + <b>AI</b> + 한 줄 상태, 내용은 36px 들여씀</td><td><span class="v change">바꿈</span> 틀은 유지, AI 표시 · 상태 줄 · 들여쓰기 추가</td></tr>
+      <tr><td>고객 말</td><td>대표색 알약(<code>--me-bg</code> = 대표색)</td><td>검정 말풍선 고정 + 시각</td><td><span class="v change">바꿈</span> 새 모양 기본값만 바꿈(세부 색에서 고칠 수 있음)</td></tr>
+      <tr><td>아래쪽</td><td>버튼 줄(상담사 연결 · 처음으로) + 입력창 두 층</td><td>입력창 한 층 + 맨 아래 안내 한 줄</td><td><span class="v change">바꿈</span> 상담사 → 머리글, 처음으로 → 머리글 뒤로 가기</td></tr>
+      <tr><td>첫 화면</td><td>인사(왼쪽) + 얼굴 76px(오른쪽) + 2열 메뉴 + 안내 카드</td><td>인사 + 가운데 큰 얼굴 136px + 2열 바로가기(제목 + 한 줄 설명) + 예시 문장 + 입력창</td><td><span class="v change">바꿈</span> 메뉴에 <code>desc</code>, 인트로에 <code>example</code> 칸 추가</td></tr>
+      <tr><td>안내 카드(4-UX)</td><td>「처음이라면 이렇게 해 보세요」 세 줄</td><td>없음 — 예시 문장 한 줄이 대신함</td><td><span class="v clash">충돌</span> 4-UX 에서 넣은 기능을 새 모양에서 숨김(확인 필요 3)</td></tr>
+      <tr><td>날짜 칩</td><td>대화 맨 위 날짜(<code>.datechip</code>)</td><td>없음. 대신 「지금은 ○○ AI 상담 봇과 대화하고 있어요」 알림 줄</td><td><span class="v change">바꿈</span> 날짜는 고객 말 시각으로 충분</td></tr>
+      <tr><td>입력 중</td><td>얼굴 + 점 세 개 + 기다림 글(<code>.bubble.waiting</code>)</td><td>같음 — 점 말풍선에 테두리, 옆에 한 줄 상태</td><td><span class="v keep">유지</span> 모양만 맞춤</td></tr>
+      <tr><td>보기 버튼</td><td>모두 같은 테두리 버튼(<code>.obtn</code>)</td><td>주 버튼 하나(강조색 채움) + 보조(흰 테두리)</td><td><span class="v change">바꿈</span> 노드 데이터는 그대로, <b>첫 보기 = 주 버튼</b> 규칙으로 화면에서만(③ 3절)</td></tr>
+      <tr><td>색 입력</td><td>색 묶음 5개 + 여덟 칸 직접 입력</td><td>강조색 하나(묶음 6개 + HEX) + 자동 값, 여덟 칸은 「세부 색」으로 접음</td><td><span class="v change">바꿈</span> <code>brand</code> 를 강조색으로 그대로 씀 — 저장 형식 안 바뀜</td></tr>
+      <tr><td>대비 경고</td><td>있음(<code>contrastWarnings</code>: 봇 말 · 고객 말 · 띠 · 대표색 글자)</td><td>버튼 모양 대비 3:1(테두리 자동) · 옅은 색 1.5:1 미만 알림 · 형식 오류. 버튼 글자는 자동이라 경고 불필요</td><td><span class="v change">바꿈</span> 띠 항목 빼고 두 항목 더함</td></tr>
+      <tr><td>글꼴</td><td>Noto Sans KR</td><td>Noto Sans KR(원본 시안과 같음)</td><td><span class="v keep">유지</span></td></tr>
+      <tr><td>둥글기 · 글자 크기 설정</td><td>말풍선 둥글기 0~24px, 글자 14 / 15 / 16.5px</td><td>원본 시안 값 고정(말풍선 20px, 15px)</td><td><span class="v clash">충돌</span> 두 설정을 새 모양에서도 살릴지(확인 필요 4)</td></tr>
+      <tr><td>목록 · 폼 · 차트 · 웹 콘텐츠</td><td>v2 카드 틀(테두리 1px, <code>--radius</code>)</td><td>카드 = 흰 바탕 · 20px 둥글기 · 옅은 그림자</td><td><span class="v change">바꿈</span> 바깥 상자 토큰만 바꾸면 안쪽은 그대로</td></tr>
+      <tr><td>관리자 봇 테스트 창</td><td><code>chatskin.css</code> 공유 사본으로 고객 화면과 같게 그림</td><td>같음</td><td><span class="v keep">유지</span> 공유 사본에 v3 를 넣으면 테스트 창도 함께 바뀜</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. 주문 카드 · 접수 카드를 지금 노드로 그릴 수 있나</h2>
+  <p class="lead">근거: 실행 서비스 <code>render/list.ts</code> — 목록 노드는 관리자가 쓴 <b>항목 틀(HTML)과 CSS</b> 로 항목을 그립니다. 남는 태그는 <code>div · span · b · small · ul · li · table · img …</code>, 속성은 <code>class</code> 와 <code>img src/alt</code> 뿐이고, 글자 · <code>class</code> 안의 <code>{자리}</code>는 항목 값 → 전역 변수 순서로 채웁니다. CSS 는 그 목록 상자 안으로 묶입니다.</p>
+  <table class="t">
+    <thead><tr><th>시안 요소</th><th>그리는 방법</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr><td>주문 카드 — 머리글(제목 + 「오후 1:47 기준」)</td><td>목록 노드 · 세로 · 항목 1개 · 고르기 없음(<code>pick: none</code>). 틀의 <code>&lt;span class="pill"&gt;{checked_at} 기준&lt;/span&gt;</code></td><td><span class="v keep">된다</span></td></tr>
+      <tr><td>가게 · 주문 번호 · 「33분 지연」 붉은 배지</td><td>도구 호출 결과를 항목 값으로. 배지 색은 목록 CSS(<code>.pill.bad</code>)</td><td><span class="v keep">된다</span></td></tr>
+      <tr><td>진행 막대 4칸 + 지금 단계 강조</td><td><code>&lt;i class="bar {s1}"&gt;</code> ×4 처럼 칸마다 상태 class 를 변수로(<code>done</code> · <code>now</code> · <code>todo</code>). 도구 결과나 <code>set</code> 노드로 s1~s4 를 채움. 빛번짐은 CSS <code>box-shadow</code></td><td><span class="v keep">된다</span> 단 상태 값 4개를 미리 만들어야 함(아래 주의)</td></tr>
+      <tr><td>예상 45분 · 지금 78분째</td><td>틀 글자 <code>{eta}</code> · <code>{elapsed}</code></td><td><span class="v keep">된다</span></td></tr>
+      <tr><td>접수 카드 — 키 · 값 세 줄, 「접수 완료」 초록 배지</td><td>같은 방법(목록 · 세로 · 항목 1개), <code>table</code> 이나 <code>div</code> 줄</td><td><span class="v keep">된다</span></td></tr>
+      <tr><td>세 단계 안내(지금 / 남은 단계 원)</td><td><code>&lt;li class="{st1}"&gt;</code> ×3 + CSS 원 모양</td><td><span class="v keep">된다</span></td></tr>
+      <tr><td>주 버튼 하나 + 보조 버튼</td><td>카드 아래 보기 노드(<code>replies</code>). 지금은 모두 같은 모양</td><td><span class="v change">화면만 바꿈</span> 「첫 보기 = 주 버튼」 규칙. 노드에 「주 버튼」 표시 칸을 두는 건 나중</td></tr>
+      <tr><td>「배달 지연으로 판단」 같은 봇 차례 상태 줄</td><td>지금 노드에 이 값을 담는 칸이 없음</td><td><span class="v no">안 됨</span> → 따로 뗌(아래)</td></tr>
+      <tr><td>「가게에 확인하고 있어요」 입력 중 옆 글</td><td>지금 기다림 글(<code>bubble.waiting</code> 의 text)이 있음 — 도구 호출 중 문구로 씀</td><td><span class="v keep">된다</span> 모양만 맞춤</td></tr>
+      <tr><td>답 안의 강조(「33분」 붉게, 「10분 안에」 형광)</td><td>메시지 노드 글은 지금 꾸밈 없이 나감</td><td><span class="v no">안 됨</span> → 따로 뗌(아래)</td></tr>
+    </tbody>
+  </table>
+  <ul class="notes">
+    <li><b>주의 — 카드는 「된다」지만 손이 많이 듦</b>: 막대 · 단계 강조를 하려면 운영자가 목록 틀 HTML · CSS 와 상태 변수(s1~s4)를 직접 써야 합니다. 화면 모양(1절)과 색 고르기(2절)는 이 일과 떨어져 있으므로 먼저 합니다.</li>
+    <li><b>따로 뗀 것 1 — 봇 차례 상태 줄</b>: 「배달 지연으로 판단 · 상담 접수 완료 · 문서에서 찾음」. 제안: 시나리오 답이면 노드 이름, 문서 답이면 「문서에서 찾음」을 실행 서비스가 메시지에 붙여 보냄(노드 편집 칸은 늘리지 않음). 이번 범위에서는 비워 두고 얼굴 + 이름 + AI 만 그립니다.</li>
+    <li><b>따로 뗀 것 2 — 답 안 강조</b>: 메시지 노드에 <code>**굵게**</code> 정도의 짧은 표기를 받을지. 이번 범위 밖.</li>
+    <li><b>따로 뗀 것 3 — 주문 · 접수 카드 예시 시나리오</b>: 시연용으로 만들려면 목록 틀 예시 두 개(위 class 규칙)를 시드에 넣는 일이 따로 필요. 예시 봇(공유오피스)에는 주문이 없어 「예약 현황」 카드로 바꿔 넣는 쪽을 제안.</li>
+  </ul>
+
+  <h2>4. 저장 · 전달</h2>
+  <ul class="notes">
+    <li>저장 위치는 지금처럼 봇 설정(<code>settings.skin</code>). 더하는 칸: <code>skin.logo</code>(이미지 주소) · <code>intro.menus[].desc</code>(16자) · <code>intro.example</code>(40자). 강조색은 기존 <code>skin.brand</code>.</li>
+    <li>로고 파일: 관리자에서 올림 → 서버가 저장하고 주소를 돌려줌 → 챗봇은 그 주소를 그림. SVG 는 그대로 올리면 스크립트가 들 수 있어 <b>서버에서 걸러 저장</b>하거나 PNG · JPG 만 받는 쪽을 권합니다(확인 필요 2).</li>
+    <li>설정이 없는 봇: <code>brand</code> 기본값(#0A78C2) · 로고 없음 · 한 줄 설명 없음 · 예시 문장 없음으로 그립니다. 메뉴 설명이 없으면 버튼 이름만 한 줄로 보입니다.</li>
+  </ul>
+
+  <h2>5. 줄여 만든 곳</h2>
+  <ul class="notes">
+    <li>봇마다 고르는 색은 <b>강조색 하나</b>입니다(요청 그대로). 바탕 · 카드 · 글자색은 고정이고, 지금의 여덟 칸은 「세부 색」으로 접어 남깁니다.</li>
+    <li>원본 시안의 마이크(말로 하기) 단추는 넣지 않았습니다 — 음성 입력 기능이 없습니다.</li>
+    <li>원본 시안의 「읽음」 표시(체크 두 개)는 넣지 않았습니다 — 봇 대화에서 읽음 상태를 다루지 않습니다.</li>
+    <li>어두운 바탕 채팅은 만들지 않습니다(사용자가 밝은 버전을 고름).</li>
+  </ul>
+
+  <h2>6. 확인 필요(결정 대기)</h2>
+  <ol class="notes">
+    <li><b>기존 봇의 모양</b>: 요청의 끝난 기준 「설정이 없는 기존 봇은 지금 모양(기본 색)으로」를 <u>새 모양 + 기본 색</u>으로 읽었습니다. 「v2 모양 그대로」라는 뜻이면 봇마다 모양 고르기(v2 / v3) 스위치가 필요합니다. <b>추천: 모든 봇 새 모양 + 기본 색.</b> 스위치는 유지 비용이 큽니다.</li>
+    <li><b>로고 파일 형식</b>: PNG · JPG 만(추천) / SVG 도 받되 서버에서 거름.</li>
+    <li><b>안내 카드(4-UX)</b>: 새 모양에서 숨기고 예시 문장 한 줄로 대신(추천) / 첫 화면 아래에 그대로 둠(첫 화면이 길어짐).</li>
+    <li><b>말풍선 둥글기 · 글자 크기 설정</b>: 새 모양에서는 글자 크기만 살리고 둥글기는 고정(추천) / 둘 다 살림.</li>
+    <li><b>원본 시안의 실제 회사 이름 · 로고</b>: 이 시안과 저장소에는 넣지 않았습니다(가상 「노랑배달」). 시연에 실제 로고가 필요하면 저장소 밖에서 올리고, 그때는 공개 거울 <code>.public/exclude.txt</code> · <code>replace.txt</code> 에 넣어야 합니다.</li>
+  </ol>
+</section>
+
+<script>
+document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
+  document.documentElement.dataset.theme = b.dataset.themeSet;
+  document.querySelectorAll('[data-theme-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== t.dataset.p);
+}));
+</script>
+</body>
+</html>
