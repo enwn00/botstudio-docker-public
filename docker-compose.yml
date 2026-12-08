@@ -215,6 +215,10 @@ services:
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-}
       # 모델 답의 근거 뒤 검사(on · off). 비우면 Ollama 는 켜고 Claude 는 끈다
       LLM_GROUND_CHECK: ${LLM_GROUND_CHECK:-}
+      # Claude 를 어디까지 쓸지 — 인텐트 보조 · 이어지는 질문(목록 질문 포함). 비워 두면 엔진 기본값(on)
+      LLM_INTENT_ASSIST: ${LLM_INTENT_ASSIST:-}
+      LLM_FOLLOWUP: ${LLM_FOLLOWUP:-}
+      TYPO_FIX: ${TYPO_FIX:-}
       # 임베딩을 어디서 할지. 비우면 키에 따라 정한다(VOYAGE_API_KEY 가 있으면 voyage, 없으면 keyword — 임베딩 없이 낱말로만).
       # ollama 로 두면 이 컴퓨터의 Ollama(OLLAMA_URL, 기본 모델 bge-m3)로 뜻까지 찾는다 — 문서와 고객의 말이 바깥으로 나가지 않는다.
       #   먼저 이 컴퓨터에서: ollama pull bge-m3 · ollama serve   그다음: EMBEDDING_PROVIDER=ollama 를 .env 에 넣고 docker compose up -d runtime
