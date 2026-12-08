@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 ROOT="${CHECK_ROOT:-..}"  # 저장소들이 나란히 있는 폴더(시험할 때만 바꾼다)
 RUNTIME_ENGINE="$ROOT/botstudio-runtime/src/engine"
 ADMIN_LIB="$ROOT/botstudio-admin/src/lib"
-WHOLE_FILES=(graph catalog types josa util list web cond form mask chart)
+WHOLE_FILES=(graph catalog types josa util list web cond form mask chart customerName)
 # 이름:표시 줄 — runtime 파일에서 이 줄부터는 대화 실행 서비스에만 있다
 PREFIX_FILES=("nlu:/* ── 인텐트 고르기" "rules:/* ── 발화 나누기")
 failed=0
@@ -60,7 +60,7 @@ for name in "${WHOLE_FILES[@]}"; do
     continue
   fi
   # runtime 쪽 가져오기 경로를 admin 모양으로 바꾼 뒤 견준다
-  if difference=$(diff <(sed -E -e "s#from '\./([a-z]+)\.ts'#from './\1'#g" -e "s#from '\./context'#from './store'#g" "$runtime_file") "$admin_file"); then
+  if difference=$(diff <(sed -E -e "s#from '\./([A-Za-z]+)\.ts'#from './\1'#g" -e "s#from '\./context'#from './store'#g" "$runtime_file") "$admin_file"); then
     echo "   ✓ $name.ts"
   else
     echo "   ✗ $name.ts — 가져오기 경로 말고도 다릅니다(왼쪽 runtime, 오른쪽 admin):"
